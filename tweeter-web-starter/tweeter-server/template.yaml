@@ -138,7 +138,7 @@ Resources:
 
           /lambda/feed/list:
             post:
-              description: Authenticated newest-first persisted feed page. The requested userAlias must match the session owner. Uses pageSize (1-100) and lastItem (StatusDto or explicit null). Returns status DTO items and hasMore. Cursor author/timestamp exclusively identify the boundary, including ties between authors. Does not merge stories on read.
+              description: Authenticated newest-first persisted feed page for the requested user. Uses pageSize (1-100) and lastItem (StatusDto or explicit null). Returns status DTO items and hasMore. Cursor author/timestamp exclusively identify the boundary, including ties between authors. Does not merge stories on read.
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:

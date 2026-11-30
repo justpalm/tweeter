@@ -9,7 +9,7 @@ export class StoryPresenter extends StatusItemPresenter {
         super(view);
     }
     protected itemDescription(): string {
-      return "load feed"
+      return "load story items"
     }
     protected getMoreItems(authToken: AuthToken, userAlisa: string) {
       return this.service.loadMoreStoryItems(authToken, userAlisa, PAGE_SIZE, this.lastItem);

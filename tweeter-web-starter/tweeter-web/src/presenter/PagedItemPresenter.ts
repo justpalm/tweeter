@@ -56,7 +56,7 @@ export abstract class PagedItemPresenter<T, U extends Service> extends Presenter
             this.lastItem = newItems.length > 0 ? newItems[newItems.length - 1] : null;
             this.view.addItems(newItems);
     
-            }, "load followers")
+            }, this.itemDescription())
         };
 
     protected abstract itemDescription(): string; 

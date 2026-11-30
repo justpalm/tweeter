@@ -22,8 +22,11 @@ export abstract class Presenter<V extends View>{
       try {
         await operation();
       } catch (error) {
+        const message = (error as Error).message;
         this._view.displayErrorMessage(
-          `Failed to ${opertaionDescription} because of exception: ${(error as Error).message}`,
+          message.includes("unauthorized: Invalid or expired session")
+            ? "Invalid or expired session"
+            : `Failed to ${opertaionDescription}`,
         ); 
       } finally {
         if (!!finally_operation) {
