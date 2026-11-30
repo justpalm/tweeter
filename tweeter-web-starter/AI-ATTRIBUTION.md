@@ -2,7 +2,7 @@
 
 Entries are grouped by date, oldest first. Existing order is retained within each date; entries may refer to earlier work or later follow-up.
 
-[2026-11-14](#2026-11-14) | [2026-11-17](#2026-11-17) | [2026-11-18](#2026-11-18) | [2026-11-19](#2026-11-19) | [2026-11-21](#2026-11-21) | [2026-11-24](#2026-11-24) | [2026-11-25](#2026-11-25)
+[2026-11-14](#2026-11-14) | [2026-11-17](#2026-11-17) | [2026-11-18](#2026-11-18) | [2026-11-19](#2026-11-19) | [2026-11-21](#2026-11-21) | [2026-11-24](#2026-11-24) | [2026-11-25](#2026-11-25) | [2026-11-30](#2026-11-30)
 
 ## 2026-11-14
 
@@ -697,3 +697,37 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Targeted Jest run passed 3 suites / 48 tests; server `npm run build`, SAM `validate --lint --template-file template.yaml --region us-east-2`, strict standalone type-check of the updated live integration test, and `git diff --check` passed.
 - Limits: The live integration/API assertion was not run and this change is not deployed. The deployed API still has the prior feed-read behavior until a separately authorized deployment. The >10-item live scenario and browser scrolling check remain pending.
 - Review: Student review and understanding of the session-owner check and test-token ownership.
+
+## 2026-11-30
+
+### Simplify follow milestone tests and expired-session toast
+
+- Tool: Copilot SDK in VS Code.
+- Files: `tweeter-web/src/presenter/Presenter.ts`; follow/unfollow, count/status, presenter, and authentication component tests under `tweeter-web/test`.
+- Task: Consolidated and shortened milestone follow/unfollow tests, including merging followee/follower-count and following-status coverage, reducing redundant test setup, and using concise Jest mocks in presenter tests. Updated expired-session handling to show only “Invalid or expired session” while retaining context for other errors.
+- Validation: Focused test runs passed at the respective checkpoints (4 suites/28 tests; 2 suites/5 tests); the focused Presenter test passed.
+- Review: TODO: Student review and understanding of the reduced test coverage and error-message behavior.
+
+### Update error and cross-profile behavior tests
+
+- Tool: Copilot SDK in VS Code.
+- Files: `tweeter-server/package.json`; deleted `tweeter-server/test/StatusService.unit.cjs`; `tweeter-web/src/presenter/Presenter.ts`; `tweeter-web/test/model/dao/StatusService.test.ts`; `tweeter-web/test/model/net/LoadMoreStoryItems.integration.test.ts`; `tweeter-web/test/presenter/Presenter.test.ts`.
+- Task: Simplified user-facing error messages while preserving the actionable expired-session message. Updated status/feed tests for viewing another user's content, and removed the obsolete server unit-test file and its package script.
+- Validation: Focused Presenter and status-service tests and the frontend build passed. The live integration test was not run against AWS.
+- Review: TODO: Student review of the error handling and status/feed test changes.
+
+### Fix local Jest failures and isolate live integration tests
+
+- Tool: Copilot SDK in VS Code.
+- Files: `tweeter-web/package.json`; deleted `tweeter-web/test/model/net/FollowLambda.test.ts`; `tweeter-web/test/presenter/PostStatusPresenter.test.ts`.
+- Task: Removed the empty test module causing isolated-modules compilation failure, aligned the stale presenter assertion with generic handling of unexpected errors, and separated live AWS integration tests from the default local Jest command without weakening their environment guards.
+- Validation: Local Jest passed 27 suites/263 tests. Live integration suites were not run because they require configured AWS resources.
+- Review: TODO: Student review of test selection and generic-error expectations.
+
+### Add Node.js type definitions to tweeter-server
+
+- Tool: Copilot SDK in VS Code.
+- Files: `tweeter-server/package.json`, `tweeter-server/package-lock.json`.
+- Task: Added `@types/node` as a server development dependency so `node:crypto` imports type-check in a standalone server installation.
+- Validation: `npm ls @types/node --depth=0` confirmed the direct dependency, and `npx tsc --noEmit` passed.
+- Review: TODO: Student review of the dependency change.
