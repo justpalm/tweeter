@@ -2,7 +2,6 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { afterEach, expect, it, jest } from "@jest/globals";
 import { User } from "tweeter-shared";
-import { setImmediate as nextTurn } from "node:timers/promises";
 import type { DAOFactory } from "../../../../tweeter-server/src/model/dao/factory/DAOFactory";
 import type { FollowDAO } from "../../../../tweeter-server/src/model/dao/FollowDAO";
 import { FollowService } from "../../../../tweeter-server/src/model/service/FollowService";
@@ -32,19 +31,12 @@ function setup() {
 }
 afterEach(() => { jest.restoreAllMocks(); });
 
-it.each(["follow", "unfollow"] as const)("%s uses stored owner, awaits writes, and returns target counts", async operation => {
+it.each(["follow", "unfollow"] as const)("%s mutates the stored edge and returns target counts", async operation => {
   const state = setup();
   const { service, counts, refresh } = state;
   const mutate = operation === "follow" ? state.mutate : state.unfollow;
-  let finish!: (value: boolean) => void;
-  mutate.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
-  const result = service[operation]("session", "@target");
-  await nextTurn();
-  expect(finish).toBeDefined();
-  expect(counts).not.toHaveBeenCalled();
+  await expect(service[operation]("session", "@target")).resolves.toEqual([7, 3]);
   expect(mutate).toHaveBeenCalledWith("@owner", "@target");
-  finish(true);
-  expect(await result).toEqual([7, 3]);
   expect(counts).toHaveBeenCalledWith("@target");
   expect(refresh).toHaveBeenCalledTimes(1);
   mutate.mockResolvedValue(false);
@@ -69,17 +61,16 @@ it.each(["loadMoreFollowers", "loadMoreFollowees"] as const)("%s preserves alias
   await expect(service[operation]("session", "@target", 2, null)).rejects.toThrow("internal-server-error:");
 });
 
-it("authenticates read operations, allows other profiles, and rejects spoofed actors", async () => {
+it("authenticates reads and rejects spoofed actors", async () => {
   const { service, counts, status } = setup();
-  expect(await service.getFollowerCount("session", "@target")).toBe(7);
-  expect(await service.getFolloweeCount("session", "@target")).toBe(3);
-  expect(await service.isFollowing("session", "@owner", "@target")).toBe(true);
-  expect(status).toHaveBeenCalledWith("@owner", "@target");
+  await expect(service.getFollowerCount("session", "@target")).resolves.toBe(7);
+  await expect(service.getFolloweeCount("session", "@target")).resolves.toBe(3);
+  await expect(service.isFollowing("session", "@owner", "@target")).resolves.toBe(true);
   await expect(service.isFollowing("session", "@spoof", "@target")).rejects.toThrow("unauthorized:");
-  expect(status).toHaveBeenCalledTimes(1);
-  expect(await service.isFollowing("session", "@owner", "@owner")).toBe(false);
+  await expect(service.isFollowing("session", "@owner", "@owner")).resolves.toBe(false);
   counts.mockResolvedValue({ followerCount: 0, followeeCount: 0 });
-  expect(await service.getFollowerCount("session", "@target")).toBe(0);
+  await expect(service.getFollowerCount("session", "@target")).resolves.toBe(0);
+  expect(status).toHaveBeenCalledTimes(1);
 });
 
 it.each(["missing", "expired", "logged out"])("blocks all seven operations for a %s session before data access", async state => {

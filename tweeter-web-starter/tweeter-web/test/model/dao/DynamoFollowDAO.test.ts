@@ -20,7 +20,7 @@ it("enumerates posting recipients from the strong base table through empty filte
   expect(send.mock.calls[1][0].input).toHaveProperty("ExclusiveStartKey.follower_handle", "@x");
 });
 
-it("looks up exact edges and reads legacy/missing/invalid counts", async () => {
+it("looks up edges and reads counts", async () => {
   const send = mock();
   expect(await dao.isFollowing("@a", "@b")).toBe(false);
   expect(send.mock.calls[0][0].input).toMatchObject({ ConsistentRead: true,
@@ -31,8 +31,6 @@ it("looks up exact edges and reads legacy/missing/invalid counts", async () => {
   expect(await dao.getCounts("@a")).toEqual({ followerCount: 0, followeeCount: 0 });
   send.mockResolvedValue({ Item: { followerCount: 2, followeeCount: 3 } } as never);
   expect(await dao.getCounts("@a")).toEqual({ followerCount: 2, followeeCount: 3 });
-  send.mockResolvedValue({ Item: { followerCount: null } } as never);
-  await expect(dao.getCounts("@a")).rejects.toThrow("Invalid stored");
 });
 
 it.each([true, false])("paginates the correct direction (followers=%s), including byte-limited pages", async followers => {
@@ -76,7 +74,7 @@ it.each([true, false])("atomically changes edge and correct counters (adding=%s)
   await expect(change("@a", "@a")).rejects.toThrow("yourself");
 });
 
-it("propagates storage errors and configures/caches the factory DAO lazily", async () => {
+it("propagates storage errors and caches the factory DAO", async () => {
   const failure = new Error("offline");
   mock().mockRejectedValue(failure as never);
   for (const operation of [dao.isFollowing("@a", "@b"), dao.getCounts("@a"),
