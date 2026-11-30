@@ -38,13 +38,20 @@ it("does not backfill on follow; retains old entries on unfollow; reads stored f
   expect(story).not.toHaveBeenCalled();
 });
 
-it("restricts feed reads to the authenticated owner but leaves other users' stories readable", async () => {
+it("allows authenticated users to read another user's feed and story", async () => {
   const f = statusFixture();
   const service = new StatusService(f.factory);
   const getFeed = jest.spyOn(f.feed, "getFeed");
-  await expect(service.loadMoreFeedItems("session", "@reader", 10, null)).rejects.toThrow("unauthorized:");
-  expect(getFeed).not.toHaveBeenCalled();
-  await expect(service.loadMoreStoryItems("session", "@reader", 10, null)).resolves.toEqual([[], false]);
+  const otherUserFeedItem = {
+    post: "Post in another user's feed",
+    user: f.profiles.get("@owner")!.dto,
+    timestamp: 1,
+  };
+  f.feeds.set("@other", [otherUserFeedItem]);
+  await expect(service.loadMoreFeedItems("session", "@other", 10, null))
+    .resolves.toEqual([[otherUserFeedItem], false]);
+  expect(getFeed).toHaveBeenCalledWith("@other", 10, null);
+  await expect(service.loadMoreStoryItems("session", "@other", 10, null)).resolves.toEqual([[], false]);
 });
 
 it.each(["missing", "expired"])("rejects %s sessions on all three operations before storage", async token => {

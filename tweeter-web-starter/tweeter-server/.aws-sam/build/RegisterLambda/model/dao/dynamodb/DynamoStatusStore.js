@@ -1,13 +1,12 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.DynamoStatusStore = exports.statusClient = void 0;
+exports.DynamoStatusStore = void 0;
 exports.statusKey = statusKey;
 exports.statusItem = statusItem;
 // AI-assisted: see AI-ATTRIBUTION.md
-const client_dynamodb_1 = require("@aws-sdk/client-dynamodb");
 const lib_dynamodb_1 = require("@aws-sdk/lib-dynamodb");
 const node_crypto_1 = require("node:crypto");
-exports.statusClient = lib_dynamodb_1.DynamoDBDocumentClient.from(new client_dynamodb_1.DynamoDBClient({}));
+const DynamoClient_1 = require("./DynamoClient");
 /** IEEE-754 big-endian bytes preserve order for finite nonnegative numbers,
  * including zero/fractions accepted by existing cursors. Author breaks feed ties.
  * Author timestamps are made unique by conditional story creation.
@@ -29,7 +28,7 @@ function statusItem(ownerAlias, status) {
 class DynamoStatusStore {
     tableName;
     client;
-    constructor(tableName, client = exports.statusClient) {
+    constructor(tableName, client = DynamoClient_1.dynamoDocumentClient) {
         this.tableName = tableName;
         this.client = client;
         if (!tableName.trim())

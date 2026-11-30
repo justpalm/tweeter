@@ -179,11 +179,11 @@ Resources:
                       type: string
           /lambda/feed/list:
             post:
-              description: Authenticated newest-first persisted feed page. The requested
-                userAlias must match the session owner. Uses pageSize (1-100) and
-                lastItem (StatusDto or explicit null). Returns status DTO items and
-                hasMore. Cursor author/timestamp exclusively identify the boundary,
-                including ties between authors. Does not merge stories on read.
+              description: Authenticated newest-first persisted feed page for the
+                requested user. Uses pageSize (1-100) and lastItem (StatusDto or explicit
+                null). Returns status DTO items and hasMore. Cursor author/timestamp
+                exclusively identify the boundary, including ties between authors.
+                Does not merge stories on read.
               consumes:
               - application/json
               produces:
@@ -310,10 +310,11 @@ Resources:
                       type: string
           /lambda/user/get:
             post:
-              description: Gets a user by alias using a token string. Returns success,
-                message, and a user DTO or null when the alias is unknown. Milestone
-                3 uses dummy data without session verification. Required request fields
-                must be nonblank strings; invalid input returns HTTP 400.
+              description: Gets a public user profile by alias after validating the
+                active server-stored session. Returns success, message, and a user
+                DTO or null when the alias is unknown. Required request fields must
+                be nonblank strings; invalid input returns HTTP 400 and missing or
+                expired sessions return HTTP 401.
               consumes:
               - application/json
               produces:
@@ -375,10 +376,11 @@ Resources:
                       type: string
           /lambda/logout:
             post:
-              description: Logs out using a token string and returns success and message.
-                Milestone 3 acknowledges logout without persistently invalidating
-                the token. Required request fields must be nonblank strings; invalid
-                input returns HTTP 400.
+              description: Deletes the server-stored session for an active token and
+                returns success and message. The client clears local sign-in state
+                even when the server rejects an expired token. Required request fields
+                must be nonblank strings; invalid input returns HTTP 400 and missing
+                or expired sessions return HTTP 401.
               consumes:
               - application/json
               produces:

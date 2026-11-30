@@ -4,8 +4,7 @@ exports.DynamoAuthTokenDAO = void 0;
 // AI-assisted: see AI-ATTRIBUTION.md
 const client_dynamodb_1 = require("@aws-sdk/client-dynamodb");
 const lib_dynamodb_1 = require("@aws-sdk/lib-dynamodb");
-// Reuse the client; AWS supplies region and credentials through its standard chain.
-const documentClient = lib_dynamodb_1.DynamoDBDocumentClient.from(new client_dynamodb_1.DynamoDBClient({}));
+const DynamoClient_1 = require("./DynamoClient");
 function isTimestamp(value) {
     return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
@@ -13,7 +12,7 @@ function isTimestamp(value) {
 class DynamoAuthTokenDAO {
     tableName;
     client;
-    constructor(tableName, client = documentClient) {
+    constructor(tableName, client = DynamoClient_1.dynamoDocumentClient) {
         this.tableName = tableName;
         this.client = client;
         if (!tableName.trim())
@@ -31,8 +30,7 @@ class DynamoAuthTokenDAO {
                     userAlias: record.userAlias,
                     lastActiveTimestamp: record.lastActiveTimestamp,
                 },
-                //
-                //
+                // Do not overwrite an existing token; conditional conflicts return false.
                 //attribute_not_exists prevents overwriting an existing token. 
                 // If the token already exists, the PutCommand will throw a ConditionalCheckFailedException, 
                 // which we catch and return false to indicate that the token was not created.

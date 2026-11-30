@@ -43,4 +43,15 @@ describe("NewUserPresenter loading cleanup", () => {
     expect(view.setIsLoading).toHaveBeenLastCalledWith(false);
     expect(view.displayErrorMessage).not.toHaveBeenCalled();
   });
+
+  it("explains registration validation failures", async () => {
+    const { view, presenter } = setup();
+    await presenter.enteringUser("register user", false, async () => {
+      throw new Error("Client communicator POST failed:\nbad-request: Alias already registered");
+    });
+    expect(view.displayErrorMessage).toHaveBeenCalledWith(
+      "That alias is already registered. Choose another alias or sign in.",
+    );
+    expect(view.setIsLoading).toHaveBeenLastCalledWith(false);
+  });
 });

@@ -53,6 +53,8 @@ it("persists real authors, paginates stories/feeds, and observes follow timing",
         for (let i = 0; i < 11; i++) await post(`during-${i}`);
         await call(() => api.unfollow({ token: readerToken, userAlias: author.alias }));
         await post("after-unfollow");
+        await call(() => api.postStatus({ token: readerToken,
+          newStatus: { post: `${marker}reader-post`, user: author.dto, timestamp: 0 } }));
         const request = { token, userAlias: author.alias, pageSize: 10, lastItem: null };
         const [first, more] = await call(() => api.loadMoreStoryItems(request));
         const [last, done] = await call(() => api.loadMoreStoryItems({ ...request, lastItem: first[9].dto }));
@@ -62,8 +64,9 @@ it("persists real authors, paginates stories/feeds, and observes follow timing",
         expect(new Set(story.map(s => s.timestamp)).size).toBe(13);
         expect(story.map(s => s.timestamp)).toEqual(story.map(s => s.timestamp).sort((a, b) => b - a));
         const feedRequest = { ...request, token: readerToken, userAlias: reader.alias };
-        await expect(call(() => api.loadMoreFeedItems({ ...feedRequest, userAlias: author.alias })))
-          .rejects.toThrow("unauthorized:");
+        const [anotherUsersFeed] = await call(() =>
+          api.loadMoreFeedItems({ ...feedRequest, userAlias: author.alias }));
+        expect(anotherUsersFeed.map(status => status.post)).toEqual([`${marker}reader-post`]);
         const [feed, feedMore] = await call(() => api.loadMoreFeedItems(feedRequest));
         const [tail, tailMore] = await call(() => api.loadMoreFeedItems({ ...feedRequest, lastItem: feed[9].dto }));
         expect([feed.length, feedMore, tail.length, tailMore]).toEqual([10, true, 1, false]);

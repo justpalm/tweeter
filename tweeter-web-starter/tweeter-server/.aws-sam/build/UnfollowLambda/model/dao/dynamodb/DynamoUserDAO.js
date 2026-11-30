@@ -5,14 +5,12 @@ exports.DynamoUserDAO = void 0;
 const client_dynamodb_1 = require("@aws-sdk/client-dynamodb");
 const lib_dynamodb_1 = require("@aws-sdk/lib-dynamodb");
 const tweeter_shared_1 = require("tweeter-shared");
-// Reuse the SDK client across DAO instances and warm Lambda invocations.
-// Region and credentials come from the standard AWS environment/configuration.
-const documentClient = lib_dynamodb_1.DynamoDBDocumentClient.from(new client_dynamodb_1.DynamoDBClient({}));
+const DynamoClient_1 = require("./DynamoClient");
 /** Expects a table with a string partition key named alias and no sort key. */
 class DynamoUserDAO {
     tableName;
     client;
-    constructor(tableName, client = documentClient) {
+    constructor(tableName, client = DynamoClient_1.dynamoDocumentClient) {
         this.tableName = tableName;
         this.client = client;
         if (tableName.trim().length === 0) {

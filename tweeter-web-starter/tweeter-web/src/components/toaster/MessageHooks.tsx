@@ -21,7 +21,7 @@ export const useMessageActions = (): MessageActions => {
    
     return {
         displayInfoMessage: (message :string , duration : number , bootstrapClasses? : string) => displayToast(ToastType.Info, message, duration, undefined, bootstrapClasses),
-        displayErrorMessage: (message :string, bootstrapClasses? : string) => displayToast(ToastType.Error, message, 0, bootstrapClasses),
+        displayErrorMessage: (message :string, bootstrapClasses? : string) => displayToast(ToastType.Error, message, 5000, bootstrapClasses),
         deleteMessage: (messageId: string) => deleteToast(messageId),
         deleteAllMessages: () => deleteAllToasts(),
     };

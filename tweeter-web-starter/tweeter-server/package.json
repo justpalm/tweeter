@@ -8,7 +8,6 @@
     "prepare:layer": "node scripts/prepareLayerDependencies.cjs",
     "build": "npm run compile",
     "compile": "npm run clean && tsc",
-    "test:unit:status-service": "npm run build && node test/StatusService.unit.cjs",
     "clean": "rimraf dist",
     "test:integration:user-dao": "npm run build && node test/DynamoUserDAO.integration.cjs",
     "test:integration:auth-token-dao": "npm run build && node test/DynamoAuthTokenDAO.integration.cjs",
@@ -29,6 +28,7 @@
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^26.6.11",
     "typescript": "~5.7.0"
   }
 }

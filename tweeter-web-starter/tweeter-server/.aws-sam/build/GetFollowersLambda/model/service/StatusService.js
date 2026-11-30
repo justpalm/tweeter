@@ -16,10 +16,7 @@ class StatusService {
         return this.loadPage(token, userAlias, pageSize, lastItem, false);
     }
     async loadPage(token, userAlias, pageSize, lastItem, story) {
-        const sessionOwner = await new AuthorizationService_1.AuthorizationService(this.daoFactory).authenticate(token);
-        if (!story && userAlias !== sessionOwner) {
-            throw new Error("unauthorized: Feed must belong to the authenticated user");
-        }
+        await new AuthorizationService_1.AuthorizationService(this.daoFactory).authenticate(token);
         if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) {
             throw new Error("bad-request: Page size must be an integer from 1 to 100");
         }

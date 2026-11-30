@@ -41,7 +41,7 @@ describe("PostStatusPresenter", () => {
     await presenter.submitPost("Hello world!", user, token);
     await Promise.resolve();
     expect(view.displayErrorMessage).toHaveBeenCalledWith(
-      "Failed to post the status because of exception: An error occured",
+      "Failed to post the status",
     );
     expect(view.setPost).not.toHaveBeenCalled();
     expect(view.displayInfoMessage).not.toHaveBeenCalledWith("Status posted!", 2000);

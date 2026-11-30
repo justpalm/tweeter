@@ -22,11 +22,25 @@ export abstract class Presenter<V extends View>{
       try {
         await operation();
       } catch (error) {
-        const message = (error as Error).message;
+        const message = error instanceof Error ? error.message : "";
+        const invalidCredentials = message.includes(
+          "unauthorized: Invalid alias or password",
+        );
+        const duplicateAlias = message.includes("bad-request: Alias already registered");
+        const badRequestPrefix = "bad-request:";
+        const badRequestIndex = message.indexOf(badRequestPrefix);
+        const badRequestDetail = badRequestIndex >= 0
+          ? message.slice(badRequestIndex + badRequestPrefix.length).trim()
+          : "";
+
         this._view.displayErrorMessage(
           message.includes("unauthorized: Invalid or expired session")
             ? "Invalid or expired session"
-            : `Failed to ${opertaionDescription}`,
+            : invalidCredentials
+              ? "Invalid alias or password."
+              : duplicateAlias
+                ? "That alias is already registered. Choose another alias or sign in."
+                : badRequestDetail || `Failed to ${opertaionDescription}`,
         ); 
       } finally {
         if (!!finally_operation) {

@@ -4,7 +4,7 @@ exports.DynamoFollowDAO = void 0;
 // AI-assisted: see AI-ATTRIBUTION.md
 const client_dynamodb_1 = require("@aws-sdk/client-dynamodb");
 const lib_dynamodb_1 = require("@aws-sdk/lib-dynamodb");
-const documentClient = lib_dynamodb_1.DynamoDBDocumentClient.from(new client_dynamodb_1.DynamoDBClient({}));
+const DynamoClient_1 = require("./DynamoClient");
 /** Maps application aliases onto the existing exercise table's handle attributes. */
 class DynamoFollowDAO {
     tableName;
@@ -34,7 +34,7 @@ class DynamoFollowDAO {
         } while (startKey);
         return [...new Set(aliases)];
     }
-    constructor(tableName, userTableName, indexName, client = documentClient) {
+    constructor(tableName, userTableName, indexName, client = DynamoClient_1.dynamoDocumentClient) {
         this.tableName = tableName;
         this.userTableName = userTableName;
         this.indexName = indexName;

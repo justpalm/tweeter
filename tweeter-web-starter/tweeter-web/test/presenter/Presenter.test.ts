@@ -27,4 +27,9 @@ it("shows concise messages without exposing exception details", async () => {
     "Client communicator POST failed: unauthorized: Feed must belong to the authenticated user",
   ));
   expect(view.displayErrorMessage).toHaveBeenLastCalledWith("Failed to load followers");
+
+  await presenter.report(new Error(
+    "Client communicator POST failed:\ninternal-server-error: Database unavailable",
+  ));
+  expect(view.displayErrorMessage).toHaveBeenLastCalledWith("Failed to load followers");
 });
