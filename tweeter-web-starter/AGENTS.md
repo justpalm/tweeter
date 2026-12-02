@@ -1,8 +1,16 @@
 # Tweeter Project Instructions
 
+## Milestone 4B begins — 2026-12-02
+
+The current work is Milestone 4B: scalable status processing. This marks the start of 4B planning and collaboration; it does not certify completion of 4A passoff or deployment checks.
+
+Use two SQS queues to process follower feed updates asynchronously. Required performance: author-visible posting latency below 1 second, delivery to all followers within 120 seconds for up to 10,000 followers, and feed-page retrieval below 1 second, with no more than 100 WCUs on the feed table. Feed retrieval remains a direct request/query/response operation.
+
+Proceed in bounded, reviewable tasks: discuss and approve the design, implement, verify, explain the changes for student review, and record attribution. Queue message contracts, worker responsibilities, and failure handling still need an approved implementation design. No 4B application code or AWS infrastructure has been changed at this starting point.
+
 ## Project context
 
-This is the BYU CS 340 Tweeter project. The current work is Milestone 4A: completing the persistent backend and data-access layer. Status, story, and precomputed feed persistence have been implemented and deployed, but do not assume all Milestone 4A passoff checks are complete. Check the source, [AI-ATTRIBUTION.md](./AI-ATTRIBUTION.md), and current AWS state for what is implemented, deployed, and still pending.
+This is the BYU CS 340 Tweeter project. Milestone 4A established the persistent backend and data-access layer. Status, story, and precomputed feed persistence have been implemented and deployed, but do not assume all Milestone 4A passoff checks are complete. Check the source, [AI-ATTRIBUTION.md](./AI-ATTRIBUTION.md), and current AWS state for what is implemented, deployed, and still pending.
 
 Milestone 4B is a separate scalability milestone. Its asynchronous SQS feed processing and performance requirements are not met by the current synchronous Milestone 4A fanout.
 
@@ -10,7 +18,7 @@ Keep the client services, network facade/communicator, Lambda handlers, server s
 
 ## Collaboration and review
 
-- Milestone 4A is AI Use Level 3 (Partner). Collaborate on designs and code, but the student must review, understand, and be able to explain all submitted work. Keep AI attribution accurate and current.
+- Milestones 4A and 4B are AI Use Level 3 (Partner). Collaborate on designs and code, but the student must review, understand, and be able to explain all submitted work. Keep AI attribution accurate and current.
 - Treat each task as bounded. Inspect the worktree and relevant source/specification first; preserve existing changes.
 - For behavior with multiple reasonable interpretations, explain the options and ask the student before choosing or changing behavior.
 - For a design task, present a concise proposal and wait for approval before implementation.

@@ -1,32 +1,34 @@
 # AI Attribution Log
 
-Entries are grouped by date, oldest first. Existing order is retained within each date; entries may refer to earlier work or later follow-up.
+Entries are grouped by milestone, then by date, oldest first. Existing entry order and wording are retained; entries may refer to earlier work or later follow-up.
 
-[2026-11-14](#2026-11-14) | [2026-11-17](#2026-11-17) | [2026-11-18](#2026-11-18) | [2026-11-19](#2026-11-19) | [2026-11-21](#2026-11-21) | [2026-11-24](#2026-11-24) | [2026-11-25](#2026-11-25) | [2026-11-30](#2026-11-30)
+[Milestone 3](#milestone-3) | [Milestone 4A](#milestone-4a) | [Milestone 4B](#milestone-4b)
 
-## 2026-11-14
+## Milestone 3
 
-### .github/copilot-instructions.md (new file)
+### 2026-11-14
+
+#### .github/copilot-instructions.md (new file)
 
 - Tool: Copilot SDK in VS Code
 - Task: Created project guidance summarizing the Tweeter Milestone 3 context and linking its official references.
 - Review: TODO
 
-### AGENTS.md (new file), .github/copilot-instructions.md (deleted), AI-ATTRIBUTION.md (new file)
+#### AGENTS.md (new file), .github/copilot-instructions.md (deleted), AI-ATTRIBUTION.md (new file)
 
 - Tool: Copilot SDK in VS Code
 - Task: Reviewed Professor Wilkerson's task-delegation article and updated the project instructions to reference it and guide future collaboration.
 - Review: TODO
 
-### AI-PROMPT-TEMPLATES.md (new file), AGENTS.md, AI-ATTRIBUTION.md
+#### AI-PROMPT-TEMPLATES.md (new file), AGENTS.md, AI-ATTRIBUTION.md
 
 - Tool: Copilot SDK in VS Code
 - Task: Added original project-oriented prompt templates based on Professor Wilkerson's article and linked them from the project instructions.
 - Review: TODO
 
-## 2026-11-17
+### 2026-11-17
 
-### Is-following API implementation
+#### Is-following API implementation
 
 - Tool: Codex in VS Code
 - Task: Agreed on isFollowing naming and followerAlias/followeeAlias direction with the student, then added shared IsFollowingRequest/Response exports, the client service/facade connection, IsFollowingLambda, and the server service method retaining Milestone 3 dummy data. Added documented POST /lambda/follow/is-following and its Lambda event in the SAM source template, reusing existing success/error CORS mappings. Changed the presenter's self-user check to compare aliases. The request explicitly requires token because the base TweeterRequest makes it optional. Preserved pre-existing uncommitted work.
@@ -34,21 +36,21 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Shared `npm run compile`, server `npm run build`, web `npm run build`, and SAM `validate --lint --template-file template.yaml` passed. Web build emitted shared-module export and bundle-size warnings also recorded by previous tasks. From tweeter-web-starter/tweeter-web, `node --use-system-ca ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/model/net/IsFollowing.test.ts test/model/net/GetFollowerCount.test.ts test/model/net/GetFolloweeCount.test.ts` passed (3 suites, 22 tests). Reviewed tracked diffs and all three new source files plus the new test against the agreed flow; `git diff --check` passed. Deployment, live Lambda/API Gateway/CORS verification, and browser verification were not performed.
 - Review: TODO: Student review and understanding; deploy the new route before browser use and verify it through AWS and the client.
 
-### Follow and Unfollow loading spinner
+#### Follow and Unfollow loading spinner
 
 - Tool: Codex in VS Code
 - Task: Fixed missing awaits in the UserInfo component and presenter so loading lasts until the follow/unfollow operation finishes. Disabled both buttons during loading to prevent duplicate requests. Preserved existing service behavior and unrelated uncommitted work.
 - Validation: `npm test -- --runInBand --runTestsByPath test/components/userInfo/UserInfoComponent.test.tsx` passed (1 suite, 4 tests), exercising the real presenter with a deferred mocked service for Follow/Unfollow success and failure, spinner visibility, duplicate-click prevention, counts, and error/toast cleanup. Web `npm run build` passed with shared-module export and bundle-size warnings; Jest emitted React Router future-flag warnings. Reviewed the component/presenter diff; `git diff --check` passed. Browser UI verification was not performed.
 - Review: TODO: Student review, understanding, and browser UI verification.
 
-### SAM deployment of followee count
+#### SAM deployment of followee count
 
 - Tool: Codex in VS Code
 - Task: Rebuilt server code, refreshed the deployment layer's compiled shared package, validated and built SAM, reviewed the generated change set, and deployed it to the existing tweeter-server stack in us-east-2. CloudFormation reported UPDATE_COMPLETE. Deployment adds GetFolloweeCountLambda and POST /lambda/followees/count, updates the API, and refreshes the shared layer and existing Lambda code references.
 - Validation: Server `npm run build`, SAM `validate --lint --template-file template.yaml`, and SAM build passed. Direct AWS Lambda invocation returned `{ "success": true, "message": null, "count": 1 }`. All four follow routes passed POST data assertions, success CORS headers, and OPTIONS preflight checks. Live facade integration tests passed (3 suites, 3 tests), covering followee count, follower count, and follower pagination. Command from tweeter-web-starter/tweeter-web: `node --use-system-ca ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/model/net/GetFolloweeCount.integration.test.ts test/model/net/GetFollowerCount.integration.test.ts test/model/net/ServerFacade.integration.test.ts`. `git diff --check` passed. Runtime error-response CORS and browser UI were not exercised.
 - Review: TODO: Student review, understanding, and browser UI verification. This deployment resolves the deployment-pending note below for followee count.
 
-### Followee count API implementation
+#### Followee count API implementation
 
 - Tool: Codex in VS Code
 - Task: Mirrored the existing follower-count feature with GetFolloweeCountRequest/Response and exports, a client service/facade connection, a Lambda handler delegating to the server service, and a documented POST /lambda/followees/count operation and function in the SAM template. The server service accepts JSON token/alias strings and retains Milestone 3 dummy data; its internal follow/unfollow callers were adapted. The new route reuses existing success/error CORS configuration. Preserved pre-existing uncommitted work.
@@ -56,21 +58,21 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Shared `npm run compile`, server `npm run build`, web `npm run build`, and SAM `validate --lint --template-file template.yaml` passed. Web build retained shared-module export and bundle-size warnings. Local Jest command from tweeter-web-starter/tweeter-web: `node --use-system-ca ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/model/net/GetFolloweeCount.test.ts test/model/net/GetFollowerCount.test.ts` passed (2 suites, 12 tests). Reviewed the changes against the specification and follower-count pattern; `git diff --check` passed. Deployment, the new live integration test, API Gateway/CORS runtime checks, and browser verification were not performed.
 - Review: TODO: Student review and understanding; deploy the new route before browser use or running the live followee-count test.
 
-### SAM deployment of follow routes and follower count
+#### SAM deployment of follow routes and follower count
 
 - Tool: Codex in VS Code
 - Task: Updated facade list URLs to /lambda/followers/list and /lambda/followees/list, recompiled shared/server code, refreshed the layer's shared package, validated and built SAM, reviewed the generated change set, and deployed it to the existing tweeter-server stack in us-east-2. CloudFormation reported UPDATE_COMPLETE. The deployment includes GetFollowerCountLambda and /lambda/followers/count.
 - Validation: Shared compilation, server/web builds, SAM lint validation, SAM build, and four local contract tests passed. Web build retained shared-module export and bundle-size warnings. Direct AWS Lambda invocation returned a successful count of 8. All three live routes passed POST data assertions, success CORS header checks, and OPTIONS preflight checks. Live facade tests passed (2 suites, 2 tests), covering follower pagination and the follower-count integer range. Command from tweeter-web-starter/tweeter-web: `node --use-system-ca ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/model/net/ServerFacade.integration.test.ts test/model/net/GetFollowerCount.integration.test.ts`. git diff --check passed. Error CORS runtime behavior and browser UI were not exercised; followee count is still a later feature.
 - Review: TODO: Student review and browser UI verification. This entry supersedes the earlier deployment-pending notes for these routes.
 
-### Follow list route naming
+#### Follow list route naming
 
 - Tool: Codex in VS Code
 - Task: Renamed the source SAM template's followers and followees list paths to /lambda/followers/list and /lambda/followees/list in both the Swagger definitions and Lambda API events. Kept /lambda/followers/count; followees/count still requires its own implementation. Scope requested was YAML only; facade URLs were not changed and deployment was not performed.
 - Validation: SAM validate --lint passed; git diff --check passed. Confirmed matching Swagger and Lambda event paths for all three configured operations.
 - Review: TODO: Update the facade list URLs before deploying these route changes.
 
-### Follower count API implementation
+#### Follower count API implementation
 
 - Tool: Codex in VS Code
 - Task: Added GetFollowerCountRequest/Response shared interfaces and exports, a follower-count facade method, the client service connection, a Lambda handler delegating to the server service, and a documented POST /lambda/followers/count route and function in the SAM source template. Adapted the server count method to accept a token string and user alias, including its existing internal callers. Reused the template's success/error CORS configuration.
@@ -78,26 +80,26 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Shared `npm run compile`, server `npm run build`, and web `npm run build` passed. Web build emitted existing shared-module export and bundle-size warnings. Local Jest suite passed (1 suite, 4 tests). SAM `validate --lint --template-file template.yaml` passed using the installed SAM executable. `git diff --check` passed. Deployment, the new live integration test, API Gateway/CORS runtime checks, and browser verification were not performed in this task.
 - Review: TODO: Student review and understanding; deploy and run the live integration test before milestone passoff.
 
-### SAM deployment of followers
+#### SAM deployment of followers
 
 - Tool: Codex in VS Code
 - Task: Recompiled shared/server modules, refreshed the deployment layer's shared package, validated and built the SAM template, reviewed the generated change set, and deployed the existing tweeter-server stack in us-east-2. CloudFormation reported UPDATE_COMPLETE.
 - Validation: Live API checks passed for followers first/next pages, success CORS headers, OPTIONS preflight, and existing followees retrieval. The live facade integration test passed (1 suite, 1 test) using Node 24 with Windows system certificate trust: from tweeter-web-starter/tweeter-web, run `node --use-system-ca ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/model/net/ServerFacade.integration.test.ts`. This resolves the earlier test-runner certificate issue without disabling TLS verification. Browser UI verification remains for the student.
 - Review: TODO
 
-### tweeter-web-starter/tweeter-server/template.yaml, AI-ATTRIBUTION.md
+#### tweeter-web-starter/tweeter-server/template.yaml, AI-ATTRIBUTION.md
 
 - Tool: Codex in VS Code
 - Task: Checked and completed the existing SAM configuration for the followees handler, removed duplicate and unused example endpoint/function definitions, documented the endpoint, aligned the runtime and layer with Node.js 24, and commented out sample DynamoDB tables for Milestone 3.
 - Review: TODO
 
-### tweeter-web-starter/tweeter-web/src/model/net/ClientCommunicator.ts (new file), tweeter-web-starter/tweeter-web/src/model/net/ServerFacade.ts (new file), tweeter-web-starter/tweeter-web/src/model.service/FollowService.ts, tweeter-web-starter/tweeter-shared/src/model/net/request/TweeterRequest.ts (new file), tweeter-web-starter/tweeter-shared/src/model/net/request/PagedUserItemRequest.ts, tweeter-web-starter/tweeter-shared/src/index.ts, AI-ATTRIBUTION.md
+#### tweeter-web-starter/tweeter-web/src/model/net/ClientCommunicator.ts (new file), tweeter-web-starter/tweeter-web/src/model/net/ServerFacade.ts (new file), tweeter-web-starter/tweeter-web/src/model.service/FollowService.ts, tweeter-web-starter/tweeter-shared/src/model/net/request/TweeterRequest.ts (new file), tweeter-web-starter/tweeter-shared/src/model/net/request/PagedUserItemRequest.ts, tweeter-web-starter/tweeter-shared/src/index.ts, AI-ATTRIBUTION.md
 
 - Tool: Codex in VS Code
 - Task: Connected client followees retrieval to the deployed API using the milestone's ClientCommunicator and ServerFacade examples, adapted to the existing endpoint and error format, and added shared base-request typing and exports.
 - Review: TODO
 
-### Load more followers
+#### Load more followers
 
 - Tool: Codex in VS Code
 - Files: tweeter-web-starter/tweeter-server/src/lambda/follow/GetFollowersLambda.ts (new), tweeter-web-starter/tweeter-server/template.yaml, tweeter-web-starter/tweeter-web/src/model/net/ServerFacade.ts, tweeter-web-starter/tweeter-web/src/model.service/FollowService.ts, tweeter-web-starter/tweeter-web/test/model/net/ServerFacade.integration.test.ts (new), AI-ATTRIBUTION.md
@@ -105,16 +107,16 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Server and web `npm run build` passed (web emitted shared-module export and bundle-size warnings). Local handler assertions passed for first, next, final, and empty pages; YAML parsing and route/CORS assertions passed; `git diff --check` passed. The live Jest integration test failed on certificate trust (`UNABLE_TO_VERIFY_LEAF_SIGNATURE`), including a retry using system CAs. A PowerShell POST reached the configured followers URL but returned HTTP 403, `Missing Authentication Token`; deployment and AWS/client verification remain outstanding.
 - Review: TODO
 
-## 2026-11-18
+### 2026-11-18
 
-### Is-following SAM deployment
+#### Is-following SAM deployment
 
 - Tool: Codex in VS Code
 - Task: Recompiled shared/server code, refreshed the layer's compiled shared package, validated and built SAM, reviewed the generated CloudFormation change set, and deployed to the existing tweeter-server stack in us-east-2. CloudFormation reported UPDATE_COMPLETE. Deployment adds IsFollowingLambda and POST /lambda/follow/is-following, updates the API, and refreshes the shared layer and existing Lambda packages. Added a live facade integration test; because Milestone 3 data is random, it checks a boolean response while local tests cover exact true/false cases.
 - Validation: Shared `npm run compile`, server `npm run build`, SAM `validate --lint --template-file template.yaml`, and SAM build passed. Local isFollowing Jest suite passed (1 suite, 10 tests). Direct AWS Lambda invocation returned `{ "success": true, "message": null, "isFollowing": true }`. All five follow routes passed POST data assertions, success CORS header checks, and OPTIONS preflight checks. From tweeter-web-starter/tweeter-web, `node --use-system-ca ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/model/net/IsFollowing.integration.test.ts test/model/net/GetFolloweeCount.integration.test.ts test/model/net/GetFollowerCount.integration.test.ts test/model/net/ServerFacade.integration.test.ts` passed (4 suites, 4 tests). `git diff --check` passed. Error-response CORS runtime behavior and browser UI were not exercised.
 - Review: TODO: Student review, understanding, and browser UI verification. This deployment resolves the deployment-pending note below for isFollowing.
 
-### Client follow integration
+#### Client follow integration
 
 - Tool: Codex in VS Code
 - Task: At the student's request, connected the client FollowService.follow method to ServerFacade.follow and the existing ClientCommunicator using deployed POST /lambda/follow. Removed the client follow delay and separate count requests. The facade validates both returned counts as nonnegative integers, propagates API failures, and returns the followerCount/followeeCount tuple expected by the presenter. Reviewed the component's existing await/loading/disabled-button flow; no component, presenter, server, or deployment changes were needed. Preserved unrelated work and unfollow behavior.
@@ -122,7 +124,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Web `npm run build` passed with existing shared-module export and bundle-size warnings. The first combined Jest run passed five suites (26 tests) but the new Follow.test.ts suite did not compile because its cleanup hook returned Jest's helper object. Changed that hook to return void, then reran Follow.test.ts successfully (1 suite, 8 tests). Across those runs all six targeted suites passed (34 tests): Follow.test.ts, Follow.integration.test.ts, FollowLambda.test.ts, IsFollowing.test.ts, GetFolloweeCount.test.ts, and GetFollowerCount.test.ts. Reviewed the source diff and new tests; `git diff --check` passed. Browser UI verification was not performed.
 - Review: TODO: Student review, understanding, and browser verification. The existing backend already supports this client change; no additional SAM deployment was performed.
 
-### SAM deployment of follow
+#### SAM deployment of follow
 
 - Tool: Codex in VS Code
 - Task: At the student's request, rebuilt shared/server modules, refreshed the deployment layer's shared package, validated and built SAM, reviewed the generated change set, and applied it to the existing tweeter-server stack in us-east-2. CloudFormation reported UPDATE_COMPLETE. Added FollowLambda and POST /lambda/follow, refreshed the shared layer and existing function packages, and updated the API deployment.
@@ -130,7 +132,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Deployment note: The AWS execute-change-set command reported a local output-format error after submitting the request. Confirmed the change set was EXECUTE_IN_PROGRESS before waiting for UPDATE_COMPLETE; did not submit it again.
 - Review: TODO: Student review and understanding. Client follow wiring and browser verification remain pending. No client changes were made in this deployment.
 
-### Follow Lambda and server service
+#### Follow Lambda and server service
 
 - Tool: Codex in VS Code
 - Task: With the student's approval of the bounded Lambda scope, reviewed the Milestone 3 specification and prior layer chats. Added shared FollowRequest/FollowResponse interfaces and exports, FollowLambda delegating to the server FollowService, and a documented POST /lambda/follow route/function in the SAM source template using existing success/error CORS mappings. Changed only the server follow method to take token/userAlias strings and removed its artificial delay; retained dummy follower/followee counts for the target user. Preserved existing uncommitted work.
@@ -138,14 +140,14 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Shared `npm run compile`, server `npm run build`, and SAM `validate --lint --template-file template.yaml` passed. From tweeter-web-starter/tweeter-web, `node ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/model/net/FollowLambda.test.ts test/model/net/IsFollowing.test.ts test/model/net/GetFollowerCount.test.ts test/model/net/GetFolloweeCount.test.ts` passed (4 suites, 25 tests). Reviewed the source diff and new files against the approved scope; `git diff --check` passed. No AWS deployment, live Lambda/API Gateway/CORS checks, or browser checks were performed. Client follow wiring remains for a separate task.
 - Review: TODO: Student review and understanding; deployment and client integration are pending.
 
-### Unfollow SAM deployment
+#### Unfollow SAM deployment
 
 - Tool: Codex in VS Code
 - Task: At the student's request, compiled shared/server modules, refreshed the shared package in the Lambda layer, validated and built SAM, reviewed CloudFormation change set samcli-deploy1795042561, and executed it against the existing tweeter-server stack in us-east-2. CloudFormation reported UPDATE_COMPLETE. Added UnfollowLambda and POST /lambda/unfollow; the shared code package/layer refreshed the six existing functions without replacement. SAM regenerated tracked build artifacts; existing source work was preserved.
 - Validation: Shared `npm run compile`, server `npm run build`, SAM lint validation, and SAM build passed. Direct UnfollowLambda invocation returned HTTP invocation status 200 and {success:true,message:null,followerCount:9,followeeCount:3}. All seven live routes (unfollow, follow, is-following, follower/followee counts, follower/followee lists) passed POST/data assertions, success CORS, and OPTIONS preflight checks. Added Unfollow.integration.test.ts through the real client service/facade/communicator, asserting both counts are integers in the dummy-data range 1-10. From tweeter-web-starter/tweeter-web, `node --use-system-ca ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/model/net/Unfollow.integration.test.ts test/model/net/Follow.integration.test.ts test/model/net/IsFollowing.integration.test.ts test/model/net/GetFollowerCount.integration.test.ts test/model/net/GetFolloweeCount.integration.test.ts test/model/net/ServerFacade.integration.test.ts` passed (6 suites, 6 tests). TLS verification remained enabled. Final `git diff --check` passed.
 - Review: TODO: Student review, understanding, and browser UI verification. Runtime error-response CORS was not exercised. This resolves the local implementation entry's deployment/live-check pending notes for unfollow. No commits or pushes were performed.
 
-### Unfollow API local implementation
+#### Unfollow API local implementation
 
 - Tool: Codex in VS Code
 - Task: With student approval of naming, contracts, and scope, added UnfollowRequest/UnfollowResponse and shared exports, connected client FollowService.unfollow through ServerFacade and ClientCommunicator to POST /lambda/unfollow, added UnfollowLambda, and adapted the server service to accept JSON token/alias strings and return Milestone 3 dummy counts. Removed placeholder delays. Documented/configured the route and function in the SAM source template using existing success/error CORS mappings. The existing presenter already awaits the operation and updates relationship status/counts, so it required no changes. Preserved pre-existing uncommitted work, including follow implementation and generated SAM files.
@@ -153,7 +155,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Shared `npm run compile`, server `npm run build`, web `npm run build`, and SAM `validate --lint --template-file template.yaml` passed. Web build retained shared-module default-export and bundle-size warnings. From tweeter-web-starter/tweeter-web, `node --use-system-ca ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/model/net/Unfollow.test.ts test/model/net/Follow.test.ts test/model/net/FollowLambda.test.ts test/model/net/IsFollowing.test.ts test/model/net/GetFollowerCount.test.ts test/model/net/GetFolloweeCount.test.ts` passed (6 suites, 43 tests, including 10 unfollow cases). Reviewed source changes against approved contracts, existing follow patterns, and Milestone 3 requirements; `git diff --check` passed.
 - Review: TODO: Student review and understanding. Unfollow has not been deployed; direct AWS Lambda, live API Gateway data/CORS, live facade integration, and browser verification remain pending. No commits or pushes were requested or performed.
 
-### Registration API local implementation
+#### Registration API local implementation
 
 - Tool: Codex in VS Code
 - Task: With student approval of naming, simple primitive token/timestamp response fields, and bounded scope, added RegisterRequest/RegisterResponse and shared exports. Connected client UserService.register through ServerFacade/ClientCommunicator to POST /lambda/register. Client encodes image bytes as Base64; facade checks application failures and returned user/session data and reconstructs User/AuthToken. Added RegisterLambda and adapted only registration in the student's copied server UserService to accept Base64 text and return Milestone 3 dummy data. Documented/configured the route/function with the existing shared success/error CORS mappings. Preserved prior uncommitted source and generated SAM work; no unrelated service methods or presenters were changed.
@@ -162,7 +164,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Shared `npm run compile`, server `npm run build`, web `npm run build`, and SAM `validate --lint --template-file template.yaml` passed. Web build retained existing shared-module default-export and bundle-size warnings. From tweeter-web-starter/tweeter-web, `node --use-system-ca ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/model/net/Register.test.ts test/model/net/Unfollow.test.ts test/model/net/Follow.test.ts test/model/net/FollowLambda.test.ts test/model/net/IsFollowing.test.ts test/model/net/GetFollowerCount.test.ts test/model/net/GetFolloweeCount.test.ts` passed (7 suites, 63 tests). Source review and `git diff --check` passed.
 - Review: TODO: Student review and understanding. Registration deployment, direct AWS Lambda checks, live API data/success and error CORS/OPTIONS checks, live facade integration, and browser verification remain pending. No packages were installed, layer copies or SAM build artifacts refreshed, deployments performed, commits created, or pushes made.
 
-### Registration SAM deployment and live verification
+#### Registration SAM deployment and live verification
 
 - Tool: Codex in VS Code
 - Task: At the student's request, compiled shared/server, refreshed shared dist/package.json in the existing Lambda layer, validated/built SAM, created and reviewed change set samcli-deploy1795043911 (arn:aws:cloudformation:us-east-2:901718802649:changeSet/samcli-deploy1795043911/f67b23e8-c7d1-4787-ba3f-145a23c028a7), then executed it against tweeter-server in us-east-2. CloudFormation reported UPDATE_COMPLETE. Compared the current and proposed processed templates: added RegisterLambda/role/API permission and /lambda/register; refreshed code/layer references for the seven existing functions without replacement; API deployment and layer versions changed as expected. No unrelated resource configuration changes were found. SAM regenerated build artifacts; existing uncommitted work was preserved.
@@ -171,7 +173,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Browser: Started the local Vite app at http://127.0.0.1:5173, entered dummy registration details and selected a temporary PNG fixture, clicked Register, observed the real registration POST return HTTP 200/success with the expected user/session data, and verified navigation to /feed/@allen displaying Allen Anderson. This exercised the current client service/facade/communicator with the deployed API. The local dev server was left available for student review.
 - Review: TODO: Student review and understanding. This resolves the registration local implementation entry's deployment/live integration/browser pending notes. Runtime error-response CORS remains unexercised. Final `git diff --check` passed. No commits or pushes were performed.
 
-### Login API local implementation
+#### Login API local implementation
 
 - Tool: Codex in VS Code
 - Task: With student approval of login naming, request/response contracts, and bounded local scope, added LoginRequest/LoginResponse and shared exports. Connected client UserService.login through ServerFacade/ClientCommunicator to POST /lambda/login. Added LoginLambda delegating alias/password to server UserService.login; the server preserves Milestone 3 dummy user/session behavior without verifying credentials and uses an internal-server-error message if dummy user data is unavailable. The handler returns JSON DTO/token/timestamp fields; the facade validates and reconstructs User/AuthToken. Added a documented SAM route/function reusing existing success/error CORS mappings. Preserved pre-existing uncommitted work and other service methods.
@@ -181,7 +183,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Final check: git diff --check passed; Git emitted only line-ending notices for pre-existing generated SAM files.
 - Review: TODO: Student review and understanding. Login deployment, direct AWS Lambda checks, live API data/CORS/OPTIONS checks, live integration test, and browser verification remain pending. No packages installed, layer/SAM build artifacts refreshed, deployments performed, commits created, pushes made, or subagents used.
 
-### Login SAM deployment and live verification
+#### Login SAM deployment and live verification
 
 - Tool: Codex in VS Code
 - Task: At the student's request to continue after local implementation, checked the existing stack (UPDATE_COMPLETE), compiled shared/server, refreshed shared dist/package.json in the existing Lambda layer, and validated/built SAM. Created and reviewed change set samcli-deploy1795044836 (arn:aws:cloudformation:us-east-2:901718802649:changeSet/samcli-deploy1795044836/d75f97e9-281f-4267-bcff-0f3777c944dd), then executed it against tweeter-server in us-east-2. CloudFormation reported UPDATE_COMPLETE. Compared current/proposed processed templates: added LoginLambda/role/API permission and /lambda/login; code/layer references refreshed for eight existing functions without replacement; expected API deployment and layer version changes. No unrelated resource configuration changes were found. SAM regenerated tracked build artifacts; existing work was preserved.
@@ -190,7 +192,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Browser: The previous server/page were unavailable initially. Restarted Vite at http://127.0.0.1:5173 (exec session 34916), recovered browser page 49f7ebf4-fc4f-4efa-a6e0-c8d25ce4dcb3, and entered dummy credentials. Normal pointer clicks timed out waiting for visibility/stability; a forced pointer click produced no observed login response. Used the rendered Sign in button's DOM click event via Playwright dispatchEvent to exercise its real handler. Observed the real /prod/lambda/login POST return HTTP 200/success, @allen, nonempty token, positive timestamp; the app navigated to /feed/@allen and displayed Allen Anderson. This verifies the browser application login handler and network flow; ordinary pointer interaction remains a tooling limitation. Left Vite/browser available for student review.
 - Review: TODO: Student review and understanding. Deployment/direct-Lambda/live-API/live-integration/browser-handler checks resolve the local login entry's pending items. Runtime error-response CORS was not exercised. No commits, pushes, package installations, or subagents.
 
-### Logout API local implementation
+#### Logout API local implementation
 
 - Tool: Codex in VS Code
 - Task: With student approval of naming, shared contracts, and bounded implementation scope, added LogoutRequest (required token string), LogoutResponse (success/message), and shared exports. Connected client UserService.logout through ServerFacade/ClientCommunicator to POST /lambda/logout. Added LogoutLambda delegating the exact token to server UserService.logout, which now acknowledges logout without the artificial delay. Milestone 3 does not persistently invalidate tokens. Added the SAM route/function with method documentation and existing success/error CORS mappings. Preserved the presenter and unrelated uncommitted work.
@@ -198,7 +200,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Shared npm run compile, server npm run build, and web npm run build passed. The web build retains the existing shared-module default-export and bundle-size warnings. From tweeter-web-starter/tweeter-web, node --use-system-ca ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/model/net/Logout.test.ts test/model/net/Login.test.ts test/model/net/Register.test.ts passed (3 suites, 47 tests, including 7 logout cases). git diff --check passed with only pre-existing generated SAM line-ending notices. Reviewed actual contracts, client/server source, and template changes against approved scope and existing patterns. SAM validate --lint --template-file template.yaml passed.
 - Review: TODO: Student review and understanding. Deployment, live Lambda/API/CORS/integration checks, and browser logout verification remain pending. No commits, pushes, package installations, or subagents.
 
-### Logout SAM deployment and live verification
+#### Logout SAM deployment and live verification
 
 - Tool: Codex in VS Code
 - Task: At the student's request to continue, confirmed tweeter-server was UPDATE_COMPLETE, compiled shared/server, refreshed shared dist/package.json in the existing Lambda layer, and validated/built SAM. Created and reviewed change set samcli-deploy1795064483 (arn:aws:cloudformation:us-east-2:901718802649:changeSet/samcli-deploy1795064483/45207151-ff3d-4342-a5b6-c02fd719b20e), then executed it in us-east-2. Compared current/proposed processed templates: added LogoutLambda/role/API permission and /lambda/logout; code/layer references refreshed for nine existing functions without replacement; expected API deployment and layer version updates only. CloudFormation reported UPDATE_COMPLETE. Preserved prior uncommitted work; SAM regenerated tracked build artifacts.
@@ -207,7 +209,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Browser: Restarted Vite at http://127.0.0.1:5173 (exec session 54632) and opened browser page c962d3f5-b61e-4711-8a4a-04f89b8115e6. Ordinary pointer clicks on Sign in and Logout timed out waiting for visibility/stability. Used Playwright dispatchEvent('click') on the rendered controls to exercise their real handlers. Login returned HTTP 200/success and navigated to /feed/@allen. Logout called the real /prod/lambda/logout endpoint, returned HTTP 200 with {success:true,message:null}, navigated to /login, displayed Please Sign In, and removed the Logout link. This verifies the browser handler/network flow; ordinary pointer interaction remains a tooling limitation. Left the local server/browser available for student review.
 - Review: TODO: Student review and understanding. These results resolve the logout local implementation entry's deployment/live/browser-handler pending items. Final git diff --check passed with generated SAM line-ending notices only. Milestone 3 acknowledges logout without persistent token invalidation. No commits, pushes, package installations, or subagents.
 
-### Get user API local implementation
+#### Get user API local implementation
 
 - Tool: Codex in VS Code
 - Task: With student approval of feature naming, contracts, and bounded scope, added GetUserRequest (required token and alias strings), GetUserResponse (user DTO or null), and shared exports. Connected client UserService.getUser through ServerFacade/ClientCommunicator to POST /lambda/user/get. Added GetUserLambda delegating token/alias to server UserService.getUser, which retains dummy lookup behavior without session verification. Unknown aliases return success with user:null; found users cross the network as DTOs and are reconstructed in the facade. Application failures and malformed success data throw errors. Added method documentation and SAM route/function using existing success/error CORS mappings. Preserved presenters and prior uncommitted work.
@@ -215,7 +217,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Shared npm run compile, server npm run build, web npm run build, SAM validate --lint --template-file template.yaml, and SAM build passed. Web build retains existing shared-module default-export and bundle-size warnings. From tweeter-web-starter/tweeter-web, node --use-system-ca ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/model/net/GetUser.test.ts test/model/net/Logout.test.ts test/model/net/Login.test.ts test/model/net/Register.test.ts passed (4 suites, 62 tests). Refreshed shared dist/package.json in the existing server layer; SAM regenerated tracked build artifacts. Reviewed actual new contracts, source, tests, route/function, and final diff against approved scope. git diff --check passed with generated SAM line-ending notices only.
 - Review: TODO: Student review and understanding. Deployment, direct AWS Lambda invocation, live API/CORS/OPTIONS checks, live integration test, and browser verification remain pending. No commits, pushes, package installations, or subagents.
 
-### Get user SAM deployment and live verification
+#### Get user SAM deployment and live verification
 
 - Tool: Codex in VS Code
 - Task: At the student's explicit deployment request, confirmed tweeter-server was UPDATE_COMPLETE and deployed the locally compiled/validated SAM build from the preceding implementation step. Created and reviewed change set samcli-deploy1795065055 (arn:aws:cloudformation:us-east-2:901718802649:changeSet/samcli-deploy1795065055/246fa5a5-7c00-4455-aef9-fbd2c94406db), then executed it in us-east-2. Compared current/proposed processed templates: added GetUserLambda/role/API permission and /lambda/user/get; ten existing functions received code/layer reference updates without replacement; API deployment and layer version updates were expected. No unrelated resource configuration changes were found. CloudFormation reported UPDATE_COMPLETE and its stack-update-complete waiter passed. Preserved prior uncommitted work. No source changes were needed during deployment.
@@ -224,14 +226,14 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Browser: Integrated browser readPage failed for the previous page, and openBrowserPage failed to open http://127.0.0.1:5173. Browser navigation/handler verification could not be performed in this turn. This is distinct from the passing live client-service integration test.
 - Review: TODO: Student review and understanding. Get-user deployment, direct Lambda, live API, CORS configuration, and client-service integration checks are complete. Browser verification and runtime error-response CORS remain unexercised. No commits, pushes, package installations, or subagents.
 
-### Story DTO and shared export organization
+#### Story DTO and shared export organization
 
 - Tool: Codex in VS Code
 - Task: At the student's request, added the agreed StatusDto with post, nested UserDto, and timestamp fields. Reorganized existing explicit shared exports under the student's Domain classes, DTO's, Requests, Responses, and Other comments, placing FakeData under Other and exporting StatusDto under DTO's. Preserved every existing export and prior uncommitted work. Story contracts, conversion methods, service implementation, and deployment are not implemented in this step.
 - Validation: Shared npm run compile passed. Checked that the existing export set was preserved before writing the reorganized index. Reviewed final DTO/index contents and ran git diff --check.
 - Review: TODO: Student review and understanding. No commits, pushes, package installations, or subagents.
 
-### Story retrieval local implementation
+#### Story retrieval local implementation
 
 - Tool: Codex in VS Code
 - Task: With student approval of method naming, shared contracts, and bounded local scope, connected loadMoreStoryItems across client StatusService, ServerFacade/ClientCommunicator, LoadMoreStoryItemsLambda, and server StatusService. Added PagedStatusItemRequest with required token, userAlias, pageSize, and nullable StatusDto lastItem; added PagedStatusItemResponse with items and hasMore. Added Status.dto/fromDto to serialize the nested UserDto and reconstruct author/status objects, including derived segments. Added explicit exports under the appropriate existing comments. The server reconstructs the cursor before calling FakeData and returns DTOs. Documented/configured POST /lambda/story/list and LoadMoreStoryItemsLambda using existing success/error CORS mappings. Dummy pagination still returns the sample statuses without alias filtering or session verification. Preserved presenters, feed/post implementations, and pre-existing uncommitted work.
@@ -240,7 +242,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Shared npm run compile, server npm run build, web npm run build, and SAM validate --lint --template-file template.yaml passed. Web build retains existing shared-module default-export and bundle-size warnings. From tweeter-web-starter/tweeter-web, node --use-system-ca ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/model/net/LoadMoreStoryItems.test.ts test/model/net/GetUser.test.ts test/model/net/Logout.test.ts test/model/net/Login.test.ts test/model/net/Register.test.ts passed (5 suites, 85 tests). Reviewed actual source/contracts/handler/route/tests and final diff against the approved scope. git diff --check passed with line-ending notices only.
 - Review: TODO: Student review and understanding. Deployment, direct AWS Lambda invocation, live API/CORS/OPTIONS, live story integration, and browser checks remain pending. Shared/server/web build outputs were regenerated; no Lambda layer refresh or SAM build was performed, so existing SAM build artifacts remain from prior work. No commits, pushes, package installations, or subagents.
 
-### Story retrieval SAM deployment and live verification
+#### Story retrieval SAM deployment and live verification
 
 - Tool: Codex in VS Code
 - Task: At the student's explicit deployment request, confirmed tweeter-server was UPDATE_COMPLETE, compiled shared/server, refreshed shared dist/package.json in the existing Lambda layer, validated/built SAM, and created/reviewed change set samcli-deploy1795066622 (arn:aws:cloudformation:us-east-2:901718802649:changeSet/samcli-deploy1795066622/a82c5baf-9945-43ca-866d-cf9d21e0c2fc). Compared current/proposed processed templates: added LoadMoreStoryItemsLambda/role/API permission and /lambda/story/list; eleven existing functions received code/layer reference updates without replacement; expected API deployment/stage and layer version changes only. Executed the reviewed change set against tweeter-server in us-east-2. CloudFormation reported UPDATE_COMPLETE and the stack-update-complete waiter passed. Preserved prior uncommitted work. SAM regenerated tracked build files and generated copies of the new handler/service in function build directories.
@@ -249,7 +251,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Browser: The previously shared page remained inaccessible. Started Vite at http://127.0.0.1:5173 and opened accessible page fbe777b9-20e4-4e4d-b8c3-0db17955c3db. Entered dummy credentials and an ordinary Sign in click succeeded, navigating to /feed/@allen. Ordinary Story pointer click timed out waiting for visibility/stability; dispatchEvent('click') on the Story link exercised its handler successfully. Observed POST /prod/lambda/story/list return HTTP 200/success with 10 items, hasMore:true, expected first DTO and timestamp zero; request had a nonempty token, userAlias @allen, pageSize 10, and lastItem:null. Browser navigated to /story/@allen and rendered author names, dates, post content, mentions, and website links. This verifies handler/network/rendering behavior; ordinary Story pointer interaction remains a tooling limitation. Browser scrolling/pagination was not exercised; pagination passed local and live API/service tests. Left Vite/browser available for student review.
 - Review: TODO: Student review and understanding. Story deployment, direct Lambda, live API, CORS configuration, required client-service integration test, and browser handler/rendering verification are complete. Runtime error-response CORS was not exercised. No commits, pushes, package installations, or subagents.
 
-### Feed retrieval local implementation
+#### Feed retrieval local implementation
 
 - Tool: Codex in VS Code
 - Task: With student approval of method naming, reused shared contracts, dummy behavior, and bounded local scope, connected loadMoreFeedItems across client StatusService, ServerFacade/ClientCommunicator, new LoadMoreFeedItemsLambda, and server StatusService. Reused PagedStatusItemRequest/PagedStatusItemResponse and StatusDto with nested UserDto; no shared contract/export changes. The client sends token, userAlias, pageSize, and lastItem DTO/null. The server reconstructs the cursor before FakeData pagination and returns DTOs; the facade validates the response and reconstructs Status/User objects and derived segments. Added documented POST /lambda/feed/list and the Lambda to the SAM template, reusing existing success/error CORS mappings. Dummy pages remain unfiltered by alias or follow relationships; session verification and persistence remain deferred. Removed the now-unused client StatusService FakeData import. Preserved presenters, story behavior, postStatus, and prior uncommitted work.
@@ -258,7 +260,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Shared npm run compile, server npm run build, web npm run build, and SAM validate --lint --template-file template.yaml passed. The web build retains the existing shared-module default-export and bundle-size warnings. From tweeter-web-starter/tweeter-web, node --use-system-ca ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/model/net/LoadMoreFeedItems.test.ts test/model/net/LoadMoreStoryItems.test.ts test/model/net/GetUser.test.ts test/model/net/Logout.test.ts test/model/net/Login.test.ts test/model/net/Register.test.ts passed (6 suites, 108 tests). Reviewed actual implementation, reused contracts, handler, route/function/CORS mappings, tests, and changes against a pre-edit snapshot and the approved requirements. git diff --check passed with line-ending notices only.
 - Review: TODO: Student review and understanding. Deployment, direct AWS Lambda invocation, live API/CORS/OPTIONS, live feed integration, and browser verification remain pending. Shared/server/web build outputs were regenerated; no Lambda layer refresh or SAM build was performed, so existing SAM build artifacts remain from prior work. No commits, pushes, package installations, or subagents.
 
-### Feed retrieval SAM deployment and live verification
+#### Feed retrieval SAM deployment and live verification
 
 - Tool: Codex in VS Code
 - Task: At the student's request to continue, confirmed tweeter-server was UPDATE_COMPLETE, compiled shared/server, refreshed shared dist/package.json in the existing Lambda layer, and validated/built SAM. Created and reviewed change set samcli-deploy1795067411 (arn:aws:cloudformation:us-east-2:901718802649:changeSet/samcli-deploy1795067411/77fb9140-0a32-4e7d-99ee-a63651afa3f7). Compared current/proposed processed templates: added LoadMoreFeedItemsLambda/role/API permission and /lambda/feed/list; twelve existing functions received Code reference updates without replacement or other configuration changes; expected API deployment/stage changes only. The shared layer package was unchanged. Executed the reviewed change set in us-east-2. CloudFormation reported UPDATE_COMPLETE and its stack-update-complete waiter passed. Preserved prior source/uncommitted work; SAM regenerated tracked build files and function copies.
@@ -267,7 +269,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Browser: The previous Vite server was unavailable. Restarted Vite at http://127.0.0.1:5173 (exec session 72109), reused accessible browser page fbe777b9-20e4-4e4d-b8c3-0db17955c3db, and navigated to /login. Entered dummy credentials. Ordinary Sign in pointer click timed out; dispatchEvent('click') exercised its handler successfully and navigated to /feed/@allen. Captured POST /prod/lambda/feed/list with a nonempty token, userAlias @allen, pageSize 10, lastItem:null; HTTP 200/success returned 10 items, hasMore:true, and the exact expected first DTO with timestamp zero. The rendered page contained author names, dates, posts, mentions, and website links. An attempted document scroll did not produce another feed request within seven seconds; browser scrolling pagination remains unverified. Pagination passed local and live API/service checks. Left Vite/browser available for student review. Ordinary pointer interaction remains unverified for this run.
 - Review: TODO: Student review and understanding. Feed deployment, direct Lambda, API Gateway invocation, public API, CORS configuration, client-service integration, and browser handler/rendering checks are complete. Runtime error-response CORS and browser scrolling pagination remain unverified. Final git diff --check passed with line-ending notices only. No commits, pushes, package installations, or subagents.
 
-### Post status (Layer 14) local implementation
+#### Post status (Layer 14) local implementation
 
 - Tool: Codex in VS Code.
 - Task: After student agreement on naming, endpoint, JSON contracts, dummy acknowledgement behavior, and bounded implementation scope, connected postStatus through client StatusService, ServerFacade/ClientCommunicator, PostStatusLambda, and server StatusService. Added PostStatusRequest (required token string and newStatus StatusDto) and PostStatusResponse (success/message), preserving existing shared export sections. Added documented POST /lambda/status/post and PostStatusLambda to the source SAM template using existing success/error CORS mappings. Removed artificial delays; the server acknowledges without persistence or session verification. Posting does not change feed/story dummy data. Preserved presenter behavior and prior uncommitted work.
@@ -276,7 +278,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Shared npm run compile, server npm run build, web npm run build, and SAM validate --lint --template-file template.yaml passed. From tweeter-web-starter/tweeter-web, node --use-system-ca ../../node_modules/jest/bin/jest.js --runInBand --runTestsByPath test/model/net/PostStatus.test.ts test/presenter/PostStatusPresenter.test.ts test/components/authentication/postStatus/PostStatus.test.tsx test/model/net/LoadMoreFeedItems.test.ts test/model/net/LoadMoreStoryItems.test.ts passed (5 suites, 66 tests). Existing web shared-module default-export/bundle-size warnings and component-test React Router future-flag warnings remain. Reviewed actual changes against the pre-edit snapshot and agreed requirements. git diff --check passed with line-ending notices only.
 - Review: TODO: Student review and understanding. Shared/server/web build outputs regenerated; no Lambda layer refresh or SAM build was performed, so existing SAM build artifacts remain from earlier work. Deployment, direct AWS Lambda/API Gateway checks, live post-status integration, and browser verification remain pending. No commits, pushes, package installations, or subagents.
 
-### Post status (Layer 14) SAM deployment and live verification
+#### Post status (Layer 14) SAM deployment and live verification
 
 - Tool: Codex in VS Code.
 - Task: At the student's request to continue, rechecked tweeter-server in us-east-2 (UPDATE_COMPLETE, no pending change sets), compiled shared/server, refreshed and byte-verified shared dist/package.json in the Lambda layer, and validated/built SAM. Created change set samcli-deploy1795068301 (arn:aws:cloudformation:us-east-2:901718802649:changeSet/samcli-deploy1795068301/14c6669a-e2a9-4ed4-b611-35f42736206b). Reviewed its actual changes and compared current/proposed processed templates before execution: new PostStatusLambda/role/API permission and /lambda/status/post, shared layer version and API deployment/stage updates, and code/layer references for thirteen existing functions without replacement or other setting changes. All existing API paths were unchanged. Also compared old/new uploaded ZIP contents: server package adds only lambda/status/PostStatusLambda.js and changes model/service/StatusService.js; shared layer adds PostStatusRequest/PostStatusResponse JS/declaration files and updates index.d.ts exports. Executed the reviewed change set; stack UPDATE_COMPLETE and stack-update-complete waiter passed. Lambda state Active, LastUpdateStatus Successful, expected handler and shared layer version 13.
@@ -286,16 +288,16 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Generated changes: SAM regenerated tracked .aws-sam/build.toml and .aws-sam/build/template.yaml, added .aws-sam/build/PostStatusLambda/, and regenerated compiled function copies, including the updated StatusService and new handler. Preserved existing source and uncommitted student work. No commits, pushes, package installations, or subagents.
 - Review: TODO: Student review and understanding. Post status deployment, Lambda/API Gateway/public API, client-service live integration, and browser handler/network/success checks are complete. Runtime error-response CORS and ordinary browser pointer interaction remain unverified. This entry resolves the deployment/live-verification pending note in the local Layer 14 entry; milestone deliverables remain outside this task.
 
-## 2026-11-19
+### 2026-11-19
 
-### Live HTTP 400 integration coverage
+#### Live HTTP 400 integration coverage
 
 - Tool: Codex in VS Code.
 - Task: At the student's request, added one invalid-input HTTP 400 case to each existing integration suite and added the missing followees suite, covering all 14 deployed endpoints. Added a shared expectBadRequest helper that sends real JSON POST requests, asserts exact HTTP 400, and checks the mapped bad-request error body. Cases use empty required strings, zero page sizes, or empty post text with otherwise valid input. Existing success cases remain unchanged. Direct fetch is used for these cases because ClientCommunicator does not expose HTTP status codes. Preserved prior uncommitted work; no server changes or deployment performed.
 - Validation: From tweeter-web-starter/tweeter-web, node --use-system-ca ../../node_modules/jest/bin/jest.js --runInBand --testPathPattern='integration\.test\.ts$' completed: 14 suites failed; 13 existing success tests passed and all 14 new HTTP 400 tests failed, each receiving HTTP 200. Source inspection found no deliberate bad-request validation in the current server handlers/services. These are regression tests exposing missing server input validation; this task does not establish compliant deployed 400 behavior. An initial invocation used the unsupported plural --testPathPatterns option, selected broader tests, and was interrupted; only the corrected targeted run is reported as complete. Final edits after the run only removed unnecessary quotes from test object keys and a blank line.
 - Review: TODO: Student review and understanding. Server input validation and redeployment are needed before these new cases can pass. No commits, pushes, dependency installations, or subagents.
 
-### Bad-request validation at all 14 Lambda boundaries
+#### Bad-request validation at all 14 Lambda boundaries
 
 - Tool: Codex in VS Code.
 - Task: With explicit implementation authorization, read the current Milestone 3 specification, handlers, request/DTO contracts, server services, SAM mappings, and local/live regression tests. Added server-only RequestValidation helpers and validation before service construction in all 14 handlers. Rejects missing/null/non-object requests, missing/null/wrong-type/blank required strings, non-positive or non-integer pageSize, and malformed user/status DTOs and cursors. Status timestamps must be finite nonnegative numbers; timestamp zero and explicit null first-page cursors are preserved. Missing cursors are rejected according to the required shared contracts. Checks do not trim or mutate submitted values or add credential/session verification, persistence, format policies, or data-dependent business rules. Existing dummy service behavior and all prior uncommitted work were preserved. SAM already shares HTTP 400 bad-request mappings and CORS across the endpoints, so no SAM changes were made in this task.
@@ -303,7 +305,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Server npm run build passed. From tweeter-web-starter/tweeter-web, `node ../../node_modules/jest/bin/jest.js --runInBand --testPathPattern='test/model/net/.*\.test\.ts$' --testPathIgnorePatterns='integration\.test\.ts$' --silent --verbose=false` passed: 14 suites, 837 tests. The first validation-only run exposed a TypeScript indexed-access narrowing incompatibility with the web harness; using a local fieldValue fixed it. A subsequent run exposed four incorrectly classified null-cursor test cases; excluded null from invalid cursor cases, retaining positive null-cursor coverage. Reviewed each handler and helper against current contracts and requirements, including untracked source files; git diff --check passed.
 - Review: TODO: Student review and understanding. No deployment, live Lambda/API Gateway/CORS checks, or live integration rerun was performed. The previous live 14 HTTP 400 regression failures remain unresolved in the deployed environment until these handlers are deployed and the live command is rerun. No commits, pushes, dependency installations, or subagents.
 
-### Simplify tests for student review
+#### Simplify tests for student review
 
 - Tool: Codex in VS Code.
 - Task: With the student's approval of the proposed cuts, checked the official Milestone 3 Automated Testing requirements and reduced live integration coverage from 14 suites to four success tests: registration, followers, follower count through ServerFacade, and story retrieval through client StatusService. Removed ten optional endpoint integration suites, all live invalid-input cases, and the now-unused expectBadRequest helper. The story test uses a dummy token instead of depending on login; it still checks expected post content, authors, timestamp zero, pagination flag, and reconstructed objects. No application code, deployment, or earlier component/presenter test files changed.
@@ -311,7 +313,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Baseline local run passed 18 suites/853 tests. First post-edit full run passed all four live AWS integration tests but found a missing TypeScript cast in RequestValidation.test.ts and invalid prototype spies for the instance-field postStatus method. Corrected those test-only errors; targeted rerun passed 2 suites/41 tests. Final full run from tweeter-web-starter/tweeter-web, node --use-system-ca ../../node_modules/jest/bin/jest.js --runInBand --verbose=false --silent, passed 22 suites/165 tests (including all four live AWS tests). Existing React Router future-flag warnings appeared in the unsilenced run. Reviewed the changes against the before-edit files and the specification; git diff --check for the test directory passed. No separate application build or lint run for these test-only edits.
 - Review: TODO: Student review and understanding. Explained the distinction between live AWS tests and local fetch-to-handler tests, the arrange/call/assert flow, await, expect, spyOn, and restoring mocks. Historical attribution entries describe prior work; this entry records the intentional removal of that optional coverage. Preserved unrelated uncommitted work. No commits, pushes, package installations, deployments, or subagents.
 
-### Deploy boundary validation and publish API descriptions
+#### Deploy boundary validation and publish API descriptions
 
 - Tool: Codex in VS Code.
 - Task: At the student's explicit request, deployed the input-validation code using SAM to the existing tweeter-server stack in us-east-2. Preserved all pre-existing work, including the subsequent test simplification and deleted optional live suites. Updated only 15 description lines in the source SAM template: all 14 method descriptions now document required nonblank fields/appropriate pagination or DTO constraints and HTTP 400; the shared 400 description identifies bad-request errors. Existing dummy-behavior descriptions remain accurate. No handler/service changes were needed in this deployment turn.
@@ -323,7 +325,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Final review: Compared the source template against the before-edit snapshot: exactly 15 description lines changed, with all other lines preserved. Normal git diff --check passed with line-ending notices only. SAM regenerated build artifacts. No commits, pushes, dependency installations, subagents, or browser UI verification.
 - Review: TODO: Student review and understanding. This resolves the prior deployment/live-400/CORS pending notes for boundary validation. The public API now rejects the verified invalid inputs with HTTP 400 while valid Milestone 3 dummy requests continue to work.
 
-### Milestone 3 documentation and send-status sequence diagram
+#### Milestone 3 documentation and send-status sequence diagram
 
 - Tool: Codex in VS Code.
 - Task: Read the official Milestone 3 Documents assignment and AWS documentation with the student, reviewed SAM method descriptions and response mappings, and drafted an API-level description. Traced the current send-status component/presenter, client service, ServerFacade, ClientCommunicator, API Gateway configuration, Lambda handler, and server service to produce Mermaid sequence-diagram source. At the student's request, saved the accepted source in [send-status.mmd](docs/milestone-3/send-status.mmd). It shows the successful asynchronous request/response flow and ends at the component listener's success displayInfoMessage call; subsequent cleanup is outside the diagram. Milestone 3 status submission acknowledges without persistence.
@@ -331,9 +333,13 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Verification: Compared the reorganized entries with the original entries programmatically, including duplicate counts, to verify that no prior attribution content was dropped or rewritten. Checked diagram participant references and balanced activations. No application code changed; no builds or application tests were run for this documentation-only task.
 - Review: The student reports that the API JSON works and accepts the sequence diagram. Codex has not independently inspected that final API export or the Lucidchart PDF. The student remains responsible for reviewing and understanding the submission. No deployment, commit, or push performed.
 
-## 2026-11-21
+---
 
-### Milestone 4A: UserDAO and AuthTokenDAO interfaces
+## Milestone 4A
+
+### 2026-11-21
+
+#### Milestone 4A: UserDAO and AuthTokenDAO interfaces
 
 - Tool: Codex in VS Code.
 - Files: tweeter-server/src/model/dao/UserDAO.ts (new file), tweeter-server/src/model/dao/AuthTokenDAO.ts (new file), AI-ATTRIBUTION.md.
@@ -342,9 +348,9 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: From tweeter-server, npx --no-install tsc --noEmit passed (exit 0); no compiled output generated. Read both new files directly because untracked files do not appear in normal git diff. git diff --check passed for tracked changes. No runtime tests added or run for these interface-only declarations; no application build, live AWS verification, deployment, commit, or push performed. Final edits after the type check clarified comments only.
 - Review: TODO
 
-## 2026-11-24
+### 2026-11-24
 
-### Milestone 4A: DynamoDB UserDAO implementation
+#### Milestone 4A: DynamoDB UserDAO implementation
 
 - Tool: Codex in VS Code.
 - Files: tweeter-server/src/model/dao/dynamodb/DynamoUserDAO.ts (new file), tweeter-web/test/model/dao/DynamoUserDAO.test.ts (new file), tweeter-server/package.json, tweeter-server/package-lock.json, AI-ATTRIBUTION.md.
@@ -354,7 +360,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: No DynamoDB table was provisioned, no factory or service/handler wiring was changed, no layer dependencies were refreshed, and no live DynamoDB, API Gateway, or deployed-client checks were performed. Existing services still use dummy data. No SAM build, deployment, commit, push, or subagents. Preserved all pre-existing uncommitted files and deletions.
 - Review: TODO
 
-### Milestone 4A: User table in SAM template
+#### Milestone 4A: User table in SAM template
 
 - Tool: Codex in VS Code.
 - Files: tweeter-server/template.yaml, AI-ATTRIBUTION.md.
@@ -363,7 +369,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: Local template change only; no SAM build or deployment and no AWS table created. DAO factory/service wiring and live persistence verification remain pending. Existing application still uses dummy services. No commit or push.
 - Review: TODO
 
-### Milestone 4A: Deploy user table and DynamoDB DAO artifacts
+#### Milestone 4A: Deploy user table and DynamoDB DAO artifacts
 
 - Tool: Codex in VS Code.
 - Files: AI-ATTRIBUTION.md; SAM regenerated tracked tweeter-server/.aws-sam/build/template.yaml and added model/dao/ compiled output under each of the 14 function build directories. Refreshed ignored compiled server/shared output and dependency-layer files. No application source or source template edits in this deployment task.
@@ -377,7 +383,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: No DAO factory/service wiring, persistent registration/login, or session behavior implemented in this task. Preserved pre-existing uncommitted files and deletions. No commits, pushes, new dependency installations, or subagents.
 - Review: TODO: Student review and understanding.
 
-### Retain repeatable live DynamoUserDAO test
+#### Retain repeatable live DynamoUserDAO test
 
 - Tool: Codex in VS Code.
 - Files: tweeter-server/test/DynamoUserDAO.integration.cjs (new file), tweeter-server/package.json, AI-ATTRIBUTION.md.
@@ -386,7 +392,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: This verifies DAO calls from the local machine to live DynamoDB, not persistent behavior through deployed Lambdas. No production code, table configuration, service wiring, or existing tests changed. No deployment, commit, push, or dependency installation. Preserved prior work.
 - Review: TODO
 
-### Toggle and reuse live-test cleanup
+#### Toggle and reuse live-test cleanup
 
 - Tool: Codex in VS Code.
 - Files: tweeter-server/test/DynamoUserDAO.integration.cjs, tweeter-server/test/helpers/liveTestData.cjs (new file), AI-ATTRIBUTION.md.
@@ -395,7 +401,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Behavior: Cleanup is limited to each test's explicitly supplied fixture key/ownership value; it does not scan or wipe unrelated records. Tests sharing the same fixture key must run sequentially. Future tests can reuse the helper with distinct fixtures. Earlier random-alias tests had verified cleanup; this change does not enumerate hypothetical legacy random records.
 - Review: TODO
 
-### Milestone 4A: Abstract DAO factory and user-lookup service wiring
+#### Milestone 4A: Abstract DAO factory and user-lookup service wiring
 
 - Tool: Codex in VS Code.
 - Files: tweeter-server/src/model/dao/factory/DAOFactory.ts (new file), tweeter-server/src/model/dao/factory/AWSDAOFactory.ts (new file), tweeter-server/src/model/service/UserService.ts, tweeter-server/src/lambda/user/GetUserLambda.ts, tweeter-server/src/lambda/user/LoginLambda.ts, tweeter-server/src/lambda/user/RegisterLambda.ts, tweeter-server/src/lambda/user/LogoutLambda.ts, tweeter-web/test/model/dao/DAOFactory.test.ts (new file), tweeter-web/test/model/net/GetUser.test.ts, tweeter-web/test/model/net/RequestValidation.test.ts, tweeter-web/test/model/net/Logout.test.ts, AI-ATTRIBUTION.md.
@@ -405,7 +411,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: Local source/build changes only. No SAM build, layer refresh, deployment, live database/API tests, or browser verification in this task. Deployed services retain their previous dummy behavior until a later deployment. Persistent registration/login/logout, token validation, and additional factory methods remain future bounded tasks. Preserved existing cleanup-toggle changes, run-command comments, helper files, and prior attribution entries; did not touch the retained live test user. No dependency installations, commits, pushes, or subagents.
 - Review: TODO
 
-### Deploy abstract factory and persistent user lookup
+#### Deploy abstract factory and persistent user lookup
 
 - Tool: Codex in VS Code.
 - Files: AI-ATTRIBUTION.md; SAM regenerated five compiled JS files under each of the 14 tweeter-server/.aws-sam/build/<Function>/ directories (lambda/user/GetUserLambda.js, LoginLambda.js, LogoutLambda.js, RegisterLambda.js, and model/service/UserService.js), and added model/dao/factory/AWSDAOFactory.js and DAOFactory.js under each function build directory. Refreshed ignored server/shared output and shared layer copies. No application-source or source-template edits during deployment; preserved the student's added factory comments and existing uncommitted test/log changes.
@@ -417,7 +423,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: Only user lookup now uses persistence through the deployed factory/service path. Registration/login/logout persistence, real session validation, and additional DAOs remain pending. No commits, pushes, dependency installations, or subagents; preserved prior records and uncommitted work.
 - Review: TODO: Student review and understanding.
 
-### Retain live ServerFacade user-lookup test and reusable test pattern
+#### Retain live ServerFacade user-lookup test and reusable test pattern
 
 - Tool: Codex in VS Code.
 - Files: tweeter-web/test/model/net/GetUser.integration.test.ts (new file), tweeter-web/package.json, AI-ATTRIBUTION.md.
@@ -426,7 +432,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: Session authorization remains unimplemented; the test uses a nonblank placeholder token, with optional TEST_AUTH_TOKEN for later authenticated use. This does not verify persistent registration/login/logout or session expiry. Existing DAO fixture @integration-user-dao was not touched. No application source changes, dependency installation, separate application build, deployment, commit, push, or subagents. Preserved existing uncommitted source/test/build/log work.
 - Review: TODO
 
-### Clarify live user-test table configuration
+#### Clarify live user-test table configuration
 
 - Tool: Codex in VS Code.
 - Files: tweeter-web/test/model/net/GetUser.integration.test.ts, AI-ATTRIBUTION.md.
@@ -434,7 +440,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: With the actual table, AWS_REGION=us-east-2, and DELETE_TEST_DATA=true, npm run test:integration:get-user passed (1 suite / 1 test), including final DynamoDB/API cleanup checks. An intentional placeholder invocation failed with the expected clear local configuration message and no AWS ValidationException. No application code changes or deployment; existing Node 20 SDK future-support warning is unrelated to the reported failure.
 - Review: TODO
 
-### Implement concrete DynamoDB auth-token DAO
+#### Implement concrete DynamoDB auth-token DAO
 
 - Tool: Codex in VS Code.
 - Files: tweeter-server/src/model/dao/dynamodb/DynamoAuthTokenDAO.ts (new), tweeter-web/test/model/dao/DynamoAuthTokenDAO.test.ts (new), AI-ATTRIBUTION.md.
@@ -444,7 +450,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: Mocked SDK tests inspect requests and simulate responses; they do not independently prove DynamoDB expression/concurrency behavior. No live DAO/API/browser verification, SAM build, table creation/configuration, deployment, factory/service integration, dependency changes, commits, pushes, or subagents. Server build refreshed ignored compiled output. Git was clean before this task. Next reviewable stages remain configuration/deployment and direct live storage tests, followed by factory and separate service-authentication work.
 - Review: TODO: Student review and understanding.
 
-### Deploy auth-token table and concrete DAO; retain live DAO verification
+#### Deploy auth-token table and concrete DAO; retain live DAO verification
 
 - Tool: Codex in VS Code.
 - Files: tweeter-server/template.yaml, tweeter-server/package.json, tweeter-server/test/DynamoAuthTokenDAO.integration.cjs (new), AI-ATTRIBUTION.md. SAM regenerated tweeter-server/.aws-sam/build/template.yaml and added model/dao/dynamodb/DynamoAuthTokenDAO.js under each of the 14 function build directories. Refreshed ignored shared/server compiled output and shared layer copies. Preserved the student's added explanatory comments in DynamoAuthTokenDAO.ts and all previous work.
@@ -457,7 +463,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: Concrete DAO and table are deployed but factory/service session integration remains pending. No real login/register/logout/authentication/expiry feature implementation or browser verification. No dependency installation, commits, pushes, or subagents. Reviewed tracked diffs and new untracked source/test/generated files; preserved history and student comments.
 - Review: TODO: Student review and understanding.
 
-### Wire auth-token factory and one-minute session service
+#### Wire auth-token factory and one-minute session service
 
 - Tool: Codex in VS Code.
 - Files: tweeter-server/src/model/dao/factory/DAOFactory.ts, tweeter-server/src/model/dao/factory/AWSDAOFactory.ts, tweeter-server/src/model/service/AuthorizationService.ts (new), tweeter-server/src/model/service/UserService.ts, tweeter-web/test/model/dao/AuthorizationService.test.ts (new), tweeter-web/test/model/dao/DAOFactory.test.ts, tweeter-web/test/model/net/GetUser.test.ts, tweeter-web/test/model/net/Logout.test.ts, tweeter-web/test/model/net/RequestValidation.test.ts, tweeter-web/test/model/net/GetUser.integration.test.ts, AI-ATTRIBUTION.md.
@@ -468,7 +474,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: Local implementation and mocked tests only. Updated live test has not run against AWS; it explicitly requires deployment of this authorization version. No SAM build/config changes, deployment, direct live DAO/API/browser tests, dependency installs, commits, pushes, or subagents. Current deployed behavior is unchanged. Full credential/session issuance and remaining feature authorization need separate tasks; student should review this interim state before deployment.
 - Review: TODO: Student review and understanding.
 
-### Deploy factory and one-minute session authorization
+#### Deploy factory and one-minute session authorization
 
 - Tool: Codex in VS Code.
 - Files: AI-ATTRIBUTION.md; SAM regenerated model/dao/factory/AWSDAOFactory.js and model/service/UserService.js and added model/service/AuthorizationService.js under each of the 14 tweeter-server/.aws-sam/build/<Function>/ directories (28 modified compiled files, 14 new compiled files). Refreshed ignored shared/server output and shared layer copies. No application-source, source-template, test-source, or dependency changes in this deployment task. Git was clean at task start.
@@ -480,9 +486,9 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: Authentication/refresh is deployed only for user lookup and logout. Login/register still return dummy tokens and do not issue persisted sessions; full sign-in/registration and remaining feature authorization need separate bounded tasks. No browser verification, direct DAO regression rerun, commits, pushes, dependency installation, or subagents. Preserved student comments and existing history. Reviewed generated tracked diffs/untracked files; git diff --check passed.
 - Review: TODO: Student review and understanding.
 
-## 2026-11-24
+### 2026-11-24
 
-### Inspect persistent-login scope before student review
+#### Inspect persistent-login scope before student review
 
 - Tool: Codex in VS Code.
 - Files: AI-ATTRIBUTION.md only; appended this entry without changing prior history.
@@ -493,7 +499,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: Inspection and review proposal only; no application/test implementation, dependency installation, builds/tests, AWS inspection/mutation, browser verification, deployment, commit, push, or subagents in this task. Earlier deployment/test results are historical evidence.
 - Review: TODO: Student review and understanding before implementation.
 
-### Implement reviewed login credential verification and session issuance
+#### Implement reviewed login credential verification and session issuance
 
 - Tool: Codex in VS Code.
 - Files: tweeter-server/src/model/service/UserService.ts, tweeter-server/package.json, tweeter-server/package-lock.json, tweeter-server/scripts/prepareBcryptLayer.cjs (new), tweeter-server/template.yaml (login description only), tweeter-web/package.json, tweeter-web/test/model/dao/LoginService.test.ts (new), tweeter-web/test/model/net/Login.test.ts, tweeter-web/test/model/net/RequestValidation.test.ts, tweeter-web/test/model/net/Login.integration.test.ts (new), tweeter-web/test/model/net/Register.integration.test.ts (description only), AI-ATTRIBUTION.md. Refreshed ignored server dist and added bcryptjs to the existing ignored layer dependency directory; preserved all prior source, attribution, and SAM-generated work.
@@ -506,7 +512,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: Local build/tests only; bcrypt tests use real hashing but session/DAO tests do not contact DynamoDB. No SAM validate/build, live DAO/API tests, AWS state check or mutation, deployment, browser verification, commits, pushes, or subagents. New live test must run only after deployment of this login code and bcryptjs layer. Registration and other dummy services still require subsequent work for full Milestone 4A completion. Preserved historical attribution and revoked AGENTS.md status.
 - Review: TODO: Student review and understanding.
 
-### Inspect registration and propose the next student-review step
+#### Inspect registration and propose the next student-review step
 
 - Tool: Codex in VS Code.
 - Files: AI-ATTRIBUTION.md only; appended this entry preserving prior history.
@@ -516,7 +522,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: Inspection and proposed walkthrough only; no registration implementation, dependency installation, tests/builds, AWS inspection/mutation, deployment, commits, pushes, or subagents. Previously read official 4A/FAQ/project overview and Level 3 policy remain the references for the discussion. Historical AGENTS.md remains revoked.
 - Review: TODO: Student review and understanding before implementation.
 
-### Implement reviewed registration with abstract image storage and persisted sign-in
+#### Implement reviewed registration with abstract image storage and persisted sign-in
 
 - Tool: Codex in VS Code.
 - Files: tweeter-server/src/model/dao/ImageDAO.ts (new), tweeter-server/src/model/dao/s3/S3ImageDAO.ts (new), tweeter-server/src/model/domain/ProfileImage.ts (new), tweeter-server/src/model/dao/factory/DAOFactory.ts, tweeter-server/src/model/dao/factory/AWSDAOFactory.ts, tweeter-server/src/model/service/UserService.ts, tweeter-server/template.yaml, tweeter-server/package.json, tweeter-server/package-lock.json, tweeter-server/scripts/prepareLayerDependencies.cjs (new), tweeter-web/package.json, tweeter-web/test/model/dao/RegistrationService.test.ts (new), tweeter-web/test/model/dao/S3ImageDAO.test.ts (new), tweeter-web/test/model/dao/DAOFactory.test.ts, tweeter-web/test/model/dao/LoginService.test.ts, tweeter-web/test/model/dao/AuthorizationService.test.ts, tweeter-web/test/model/net/Register.test.ts, tweeter-web/test/model/net/RequestValidation.test.ts, tweeter-web/test/model/net/Register.integration.test.ts, AI-ATTRIBUTION.md. Refreshed ignored shared/server compiled output and existing ignored dependency layer. No SAM-generated output changes.
@@ -532,9 +538,9 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: No SAM build, AWS remote-state inspection/mutation, deployment, direct-live DAO/S3/API execution, browser verification, commits, pushes, or subagents. Local session/DAO tests use mocks/in-memory storage, so they do not independently establish AWS behavior. Registration and its new live test require a separately requested deployment of code, layer, bucket/policy, and environment configuration. Other dummy services remain outside this bounded task. The deliberate interruption and resume occurred after code/checks; finished this chronological attribution entry on resume.
 - Review: TODO: Student review and understanding.
 
-## 2026-11-25
+### 2026-11-25
 
-### Remove superseded bcrypt-only layer preparation helper
+#### Remove superseded bcrypt-only layer preparation helper
 
 - Tool: Codex in VS Code.
 - Files: tweeter-server/scripts/prepareBcryptLayer.cjs (deleted), tweeter-server/package.json, AI-ATTRIBUTION.md.
@@ -543,7 +549,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: Preserved all registration work and attribution history. No application logic/dependency changes, builds, AWS actions, deployment, commits, pushes, or subagents.
 - Review: TODO: Student review and understanding.
 
-### Deploy persistent login/registration and verify API, S3, and browser flows
+#### Deploy persistent login/registration and verify API, S3, and browser flows
 
 - Tool: Codex in VS Code.
 - Authorization/scope: The student explicitly requested proceeding with the proposed deployment and live/browser verification. Preserved all existing uncommitted registration/dependency/test work and the deleted superseded preparation helper. No automatic commits or pushes. Historical AGENTS.md remains revoked; no subagents.
@@ -560,9 +566,9 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits/remaining work: Backend login/registration and photo storage are deployed and verified through real API and browser calls. The client cleanup fix exists locally and in local web build output; no hosted frontend deployment was requested or performed. Remaining follower/status/feed/story services are still dummy and outside this deployment. Tests do not establish every failure/concurrency schedule; registration duplicate-race cleanup is covered locally rather than by forcing a live race. No commits, pushes, unrelated resource changes, or account-level public-access changes.
 - Review: TODO: Student review and understanding.
 
-## 2026-11-25
+### 2026-11-25
 
-### Inspect follow persistence and propose DAO/table/index design
+#### Inspect follow persistence and propose DAO/table/index design
 
 - Tool: Codex in VS Code.
 - Files: AI-ATTRIBUTION.md only; appended this entry preserving prior history and AI-assisted markers.
@@ -572,7 +578,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation/limits: Inspection and design only; no implementation, dependency changes, builds/tests, AWS inspection/mutation, browser verification, deployment, commits, pushes, or subagents. Ran git diff --check after the attribution append.
 - Review: TODO: Student review and understanding of the proposed design before implementation.
 
-### Confirm existing AWS exercise follow table
+#### Confirm existing AWS exercise follow table
 
 - Tool: Codex in VS Code.
 - Files: AI-ATTRIBUTION.md only; appended this entry without changing implementation or prior attribution.
@@ -581,7 +587,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: No AWS mutations, item reads/scans, implementation, builds/tests, commits, pushes, deployments, or subagents. git diff --check passed after this append.
 - Review: TODO: Student review and understanding of reusing the existing table/index before implementation.
 
-### Implement follow DAO interface, DynamoDB storage, and factory access
+#### Implement follow DAO interface, DynamoDB storage, and factory access
 
 - Tool: Codex in VS Code.
 - Files: tweeter-server/src/model/dao/FollowDAO.ts (new), tweeter-server/src/model/dao/dynamodb/DynamoFollowDAO.ts (new), tweeter-server/src/model/dao/factory/DAOFactory.ts, tweeter-server/src/model/dao/factory/AWSDAOFactory.ts, tweeter-server/package.json, tweeter-server/test/DynamoFollowDAO.integration.cjs (new), tweeter-web/test/model/dao/DynamoFollowDAO.test.ts (new), four existing DAO/service test factory doubles, AI-ATTRIBUTION.md.
@@ -592,7 +598,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: No live DAO/API tests, AWS inspection/mutation, dependency installation, deployment, commit, push, or subagents. Service authentication/wiring, Lambda environment configuration, and any separately authorized deployment remain subsequent steps. Historical AGENTS.md remains revoked; existing AI-assisted markers and attribution retained.
 - Review: TODO: Student review and understanding of the interface, transaction/counter behavior, pagination, and test coverage.
 
-### Wire follow services to DAOs with stored-session identity
+#### Wire follow services to DAOs with stored-session identity
 
 - Tool: Codex in VS Code.
 - Files: tweeter-server/src/model/service/FollowService.ts; all seven tweeter-server/src/lambda/follow handlers; tweeter-server/template.yaml; tweeter-web/test/model/dao/FollowService.test.ts (new); existing local Follow, Unfollow, FollowLambda, IsFollowing, GetFollowerCount, GetFolloweeCount, and RequestValidation contract suites; AI-ATTRIBUTION.md.
@@ -605,7 +611,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits/next verification: No live DAO/API tests, browser checks, SAM build, layer refresh, deployment, AWS resource inspection/mutation, dependency installation, commits, pushes, or subagents. Source configuration is prepared but not deployed. Existing historical follow API integration suites still use Milestone 3 dummy tokens/data and must be migrated to owned persisted fixtures before verification of a future follow deployment; they were not run or presented as passing here. No existing exercise data/counters were read or reconciled.
 - Review: TODO: Student review and understanding of session-derived identity, business-rule errors, pagination/profile resolution, target counts, and the local test coverage.
 
-### Live follow DAO and local-service verification against AWS
+#### Live follow DAO and local-service verification against AWS
 
 - Tool: Codex in VS Code.
 - Files: tweeter-server/test/DynamoFollowDAO.integration.cjs (adaptive test-client retry configuration), tweeter-server/test/FollowService.integration.cjs (new), tweeter-server/package.json (explicit test:integration:follow-service script), AI-ATTRIBUTION.md. Preserved the existing uncommitted service/handler/template/test work.
@@ -616,7 +622,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits/next step: Honored the user's prior no-deployment instruction. No commits, pushes, deployments, change-set creation, table/index/capacity/IAM changes, or subagents. Deployed follow API verification and migration of historical dummy-token API tests remain pending an explicitly authorized deployment of the reviewed local follow code and existing-table environment settings. Historical AGENTS.md remains revoked; AI-assisted markers and prior attribution retained.
 - Review: TODO: Student review and understanding of live correctness evidence, test-only backoff, and the distinction between local services using AWS storage and the deployed API.
 
-### Check DynamoDB free-tier usage and provisioned capacity
+#### Check DynamoDB free-tier usage and provisioned capacity
 
 - Tool: Codex in VS Code.
 - Files: AI-ATTRIBUTION.md only; appended this read-only cost assessment.
@@ -625,7 +631,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: No capacity/configuration changes, Cost Explorer queries, deployments, commits, pushes, or subagents. Did not infer a zero total AWS bill or treat delayed TableSizeBytes metadata as a live storage inventory. Existing deployment permission question remains unanswered.
 - Review: TODO: Student review and understanding of provisioned throughput versus the free allowance and reported usage.
 
-### Prepare persisted follow API fixtures and local deployment artifacts
+#### Prepare persisted follow API fixtures and local deployment artifacts
 
 - Tool: Codex in VS Code.
 - Files: tweeter-web/test/model/net/helpers/liveFollowFixture.ts (new), tweeter-web/test/model/net/ServerFacade.integration.test.ts, tweeter-web/test/model/net/GetFollowerCount.integration.test.ts, generated tracked tweeter-server/.aws-sam/build artifacts, AI-ATTRIBUTION.md. Preserved all existing uncommitted service/DAO/test work and earlier attribution; refreshed ignored shared/server output and the existing dependency layer.
@@ -634,7 +640,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Authorization/limits: The user said to keep going; their earlier explicit no-deployment restriction has not yet been overridden. Asked one pending clarification whether to deploy the follow changes and verify the API or continue locally. Did not interpret the default/preselected option or elapsed time as approval. No AWS changes, package upload, change-set creation, deployment, live test execution, commits, pushes, dependency installation, or subagents in this task. API verification remains pending deployment authorization. Historical AGENTS.md remains revoked.
 - Review: TODO: Student review and understanding of the persisted API fixtures, exact assertions, and local deployment artifacts.
 
-### Deploy persisted follow backend and verify the live API
+#### Deploy persisted follow backend and verify the live API
 
 - Tool: Codex in VS Code.
 - Authorization: The student explicitly said "Yes, let's deploy!", authorizing this follow deployment and live verification despite the earlier no-deployment restriction. No commits or pushes were authorized or performed.
@@ -648,9 +654,9 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation/limits: git diff --check passed after this attribution append. No application source changed during deployment, so the previous full local result of 28 suites / 275 tests was not needlessly rerun. No browser UI/hosted frontend verification or deployment was performed; no claim of full Milestone 4A completion, feed/story/status persistence, load/performance validation, or comprehensive failure/concurrency coverage. No table data outside the owned API fixtures was targeted, and no subagents were used. Historical AGENTS.md remains revoked; AI-assisted markers and attribution retained.
 - Review: TODO: Student review and understanding of the deployed follow flow, reviewed infrastructure scope, live evidence, and remaining project work.
 
-## 2026-11-25
+### 2026-11-25
 
-### Inspect status persistence and propose storage before implementation
+#### Inspect status persistence and propose storage before implementation
 
 - Tool: Codex in VS Code.
 - Scope: Inspection and student-review proposal only. Preserved preexisting main-branch changes (21 modified non-SAM files, three untracked file/directory entries, and 155 SAM build status entries). Historical AGENTS.md remains explicitly revoked; no subagents used.
@@ -663,7 +669,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Files changed: AI-ATTRIBUTION.md only, appending this entry. No application/test implementation, dependency changes, commits, pushes, or deployments.
 - Review: TODO: Student review and understanding of DAO boundaries, deterministic cursor identity and duplicate limitation, stored-feed timing, recipient consistency, and partial-failure behavior before implementation.
 
-### Implement persisted statuses/stories/feeds and allow logout after session expiry
+#### Implement persisted statuses/stories/feeds and allow logout after session expiry
 
 - Tool: Codex in VS Code.
 - Authorization/scope: Student requested status/story implementation so real accounts replace demo authors and asked whether expiry should block logout. Implemented the associated precomputed feed writes/reads needed for those posts. Student explicitly wants aliases alone clickable; no name/alias navigation components were changed. The prior attempted navigation patch was rejected atomically and Git was clean on main when this implementation began. Historical AGENTS.md remains revoked. No subagents.
@@ -680,7 +686,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: No deployment, CloudFormation change set, SAM packaging/build refresh, dependency installation, commit, push, live API/DAO test, browser verification, actual table/index/capacity changes, or claim of full milestone/performance completion. Deployed endpoints still serve the previously deployed dummy status implementation until a separately authorized deployment. Existing local test/build and attribution history preserved.
 - Review: TODO: Student review and understanding of server-assigned timestamps and collision handling, abstract DAO boundaries, stored feed timing, scan/synchronous delivery limitations, possible partial writes/duplicate submissions, local logout versus server revocation, and the pending deployment/live verification.
 
-### Refresh project guidance and inspect feed ownership
+#### Refresh project guidance and inspect feed ownership
 
 - Tool: Copilot SDK in VS Code.
 - Files: `AGENTS.md`, `AI-ATTRIBUTION.md`.
@@ -688,7 +694,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Review: The status service authenticates requests but currently accepts a requested feed alias different from the session owner. Existing unit and live-integration tests exercise this cross-owner read, so an owner-only change requires updating those tests and clarifying intended semantics. No application behavior or tests changed in this task.
 - Validation: Compared the revised guidance with the current source, prepared integration test, and official Milestone 4A/project-overview requirements. Documentation-only edit; no test/build run.
 
-### Restrict feed reads to the authenticated owner
+#### Restrict feed reads to the authenticated owner
 
 - Tool: Copilot SDK in VS Code.
 - Student decision: Each session may read only its own feed; stories remain readable for other users.
@@ -698,9 +704,9 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Limits: The live integration/API assertion was not run and this change is not deployed. The deployed API still has the prior feed-read behavior until a separately authorized deployment. The >10-item live scenario and browser scrolling check remain pending.
 - Review: Student review and understanding of the session-owner check and test-token ownership.
 
-## 2026-11-30
+### 2026-11-30
 
-### Simplify follow milestone tests and expired-session toast
+#### Simplify follow milestone tests and expired-session toast
 
 - Tool: Copilot SDK in VS Code.
 - Files: `tweeter-web/src/presenter/Presenter.ts`; follow/unfollow, count/status, presenter, and authentication component tests under `tweeter-web/test`.
@@ -708,7 +714,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Focused test runs passed at the respective checkpoints (4 suites/28 tests; 2 suites/5 tests); the focused Presenter test passed.
 - Review: TODO: Student review and understanding of the reduced test coverage and error-message behavior.
 
-### Update error and cross-profile behavior tests
+#### Update error and cross-profile behavior tests
 
 - Tool: Copilot SDK in VS Code.
 - Files: `tweeter-server/package.json`; deleted `tweeter-server/test/StatusService.unit.cjs`; `tweeter-web/src/presenter/Presenter.ts`; `tweeter-web/test/model/dao/StatusService.test.ts`; `tweeter-web/test/model/net/LoadMoreStoryItems.integration.test.ts`; `tweeter-web/test/presenter/Presenter.test.ts`.
@@ -716,7 +722,7 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Focused Presenter and status-service tests and the frontend build passed. The live integration test was not run against AWS.
 - Review: TODO: Student review of the error handling and status/feed test changes.
 
-### Fix local Jest failures and isolate live integration tests
+#### Fix local Jest failures and isolate live integration tests
 
 - Tool: Copilot SDK in VS Code.
 - Files: `tweeter-web/package.json`; deleted `tweeter-web/test/model/net/FollowLambda.test.ts`; `tweeter-web/test/presenter/PostStatusPresenter.test.ts`.
@@ -724,10 +730,35 @@ Entries are grouped by date, oldest first. Existing order is retained within eac
 - Validation: Local Jest passed 27 suites/263 tests. Live integration suites were not run because they require configured AWS resources.
 - Review: TODO: Student review of test selection and generic-error expectations.
 
-### Add Node.js type definitions to tweeter-server
+#### Add Node.js type definitions to tweeter-server
 
 - Tool: Copilot SDK in VS Code.
 - Files: `tweeter-server/package.json`, `tweeter-server/package-lock.json`.
 - Task: Added `@types/node` as a server development dependency so `node:crypto` imports type-check in a standalone server installation.
 - Validation: `npm ls @types/node --depth=0` confirmed the direct dependency, and `npx tsc --noEmit` passed.
 - Review: TODO: Student review of the dependency change.
+
+---
+
+## Milestone 4B
+
+### 2026-12-02 - Milestone 4B begins
+
+This division marks the beginning of Milestone 4B work. Entries above retain the history of earlier milestones; this marker does not assert that all earlier passoff checks are complete.
+
+#### Context review, design discussion, and milestone starting marker
+
+- Tool: Codex in VS Code.
+- Files changed: `AGENTS.md`, `AI-ATTRIBUTION.md`.
+- Task: At the student's request, read the project instructions, prompt templates, recent attribution history, relevant posting/feed/DAO/presenter code, official Milestone 4B specification, FAQ, performance-testing instructions, architecture diagrams, and Dr. Wilkerson's task-delegation reading. Discussed SQS, Lambda workers, write capacity, asynchronous posting versus direct feed reads, performance at 10,000 followers, and the distinction between enqueue failure and later worker failure. Added dated Milestone 4B starting sections in both documents, updated the current milestone and Partner-level guidance, and added navigation to this section.
+- Starting state: Posting currently waits for follower lookup and feed writes; SQS resources/workers are not implemented. The two-queue architecture and its failure handling remain a proposal awaiting design approval. Existing timing requirements have not been measured in this session. Current source permits authenticated cross-profile feed reads despite the older owner-only instruction; reconcile that discrepancy before a related behavior change.
+- Validation/limits: Documentation-only change. Reviewed both document edits and preserved earlier attribution entries and existing application changes. No application tests/builds, deployment, live AWS tests, capacity changes, commits, or pushes were performed. Reading tools and downloaded reference PDFs were placed in the OS temporary directory; project dependencies were not changed.
+- Review: TODO: Student review of the milestone marker, starting state, and collaboration procedure.
+
+#### Organize attribution history by milestone
+
+- Tool: Codex in VS Code.
+- Files changed: `AI-ATTRIBUTION.md`.
+- Task: At the student's request, grouped the existing history under Milestone 3, Milestone 4A, and Milestone 4B, retained dates beneath each milestone, nested task headings beneath dates, and replaced the top navigation with milestone links. Preserved all prior entry wording and order, including repeated date sections.
+- Validation/limits: Verified that all preexisting task headings and entry bodies remain unchanged and in the same order. Documentation-only change; no application tests/builds or AWS operations were performed.
+- Review: TODO: Student review of the milestone organization.
