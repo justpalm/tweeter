@@ -25,26 +25,46 @@ describe("PostStatusPresenter", () => {
 
   it("posts a status and clears the form", async () => {
     await presenter.submitPost("Hello world!", user, token);
-    await Promise.resolve();
     expect(view.setIsLoading).toHaveBeenCalledWith(true);
     expect(view.displayInfoMessage).toHaveBeenNthCalledWith(1, "Posting status...", 0);
     expect(postStatus).toHaveBeenCalledWith(token, expect.objectContaining({
       post: "Hello world!", user,
     }));
     expect(view.setPost).toHaveBeenCalledWith("");
-    expect(view.displayInfoMessage).toHaveBeenNthCalledWith(2, "Status posted!", 2000);
+    expect(view.displayInfoMessage).toHaveBeenNthCalledWith(2, "Successfully Posted!", 2000);
     expect(view.deleteMessage).toHaveBeenCalledWith("toast-id");
   });
 
   it("reports an error without clearing or acknowledging the post", async () => {
     postStatus.mockRejectedValue(new Error("An error occured"));
     await presenter.submitPost("Hello world!", user, token);
-    await Promise.resolve();
     expect(view.displayErrorMessage).toHaveBeenCalledWith(
       "Failed to post the status",
     );
     expect(view.setPost).not.toHaveBeenCalled();
-    expect(view.displayInfoMessage).not.toHaveBeenCalledWith("Status posted!", 2000);
+    expect(view.displayInfoMessage).not.toHaveBeenCalledWith("Successfully Posted!", 2000);
     expect(view.deleteMessage).toHaveBeenCalledWith("toast-id");
+  });
+
+  it("keeps submission pending until posting and view updates finish", async () => {
+    let finishPost!: () => void;
+    postStatus.mockReturnValue(new Promise<void>(resolve => { finishPost = resolve; }));
+    let completed = false;
+    const submission = presenter.submitPost("Hello world!", user, token)
+      .then(() => { completed = true; });
+
+    // Drain microtasks while the service is deliberately still pending.
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(completed).toBe(false);
+    expect(view.setPost).not.toHaveBeenCalled();
+    expect(view.displayInfoMessage).not.toHaveBeenCalledWith("Successfully Posted!", 2000);
+
+    finishPost();
+    await submission;
+    expect(completed).toBe(true);
+    expect(view.displayInfoMessage).toHaveBeenCalledWith("Successfully Posted!", 2000);
+    expect(view.deleteMessage).toHaveBeenCalledWith("toast-id");
+    expect(view.setIsLoading).toHaveBeenLastCalledWith(false);
   });
 });

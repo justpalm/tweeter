@@ -1,0 +1,151 @@
+{
+  "startedAt": "2026-12-03T04:54:02.953Z",
+  "alias": "@jp",
+  "region": "us-east-2",
+  "feedPageSize": 10,
+  "mode": "measurement",
+  "measurementsComplete": true,
+  "cleanupVerified": true,
+  "apiBaseUrl": "https://we8tshfgt5.execute-api.us-east-2.amazonaws.com/prod",
+  "boundary": "Immediately before ServerFacade invocation through resolution/rejection, including network, backend, JSON decoding and facade mapping; excludes setup/login/pacing/cleanup",
+  "scenario": "Sequential current-data @jp; six first-page feed reads before six marked posts; page size 10; five-second gaps",
+  "limitations": [
+    "Initial does not prove cold start; repeats do not prove warm execution",
+    "API timing is not browser-visible timing",
+    "Small sample and 20-follower scenario cannot establish 10k-follower performance",
+    "No automatic API retries; backend SDK retries remain inside timing",
+    "Relationships must remain stable during the run"
+  ],
+  "samples": [
+    {
+      "operation": "feed",
+      "sample": 1,
+      "phase": "initial",
+      "ms": 3240.5239,
+      "success": true,
+      "returnedItems": 2,
+      "hasMore": false
+    },
+    {
+      "operation": "feed",
+      "sample": 2,
+      "phase": "repeat",
+      "ms": 445.8829000000005,
+      "success": true,
+      "returnedItems": 2,
+      "hasMore": false
+    },
+    {
+      "operation": "feed",
+      "sample": 3,
+      "phase": "repeat",
+      "ms": 477.6206999999995,
+      "success": true,
+      "returnedItems": 2,
+      "hasMore": false
+    },
+    {
+      "operation": "feed",
+      "sample": 4,
+      "phase": "repeat",
+      "ms": 389.8407999999981,
+      "success": true,
+      "returnedItems": 2,
+      "hasMore": false
+    },
+    {
+      "operation": "feed",
+      "sample": 5,
+      "phase": "repeat",
+      "ms": 465.7272000000012,
+      "success": true,
+      "returnedItems": 2,
+      "hasMore": false
+    },
+    {
+      "operation": "feed",
+      "sample": 6,
+      "phase": "repeat",
+      "ms": 392.282100000004,
+      "success": true,
+      "returnedItems": 2,
+      "hasMore": false
+    },
+    {
+      "operation": "post",
+      "sample": 1,
+      "phase": "initial",
+      "ms": 2310.073599999996,
+      "success": true
+    },
+    {
+      "operation": "post",
+      "sample": 2,
+      "phase": "repeat",
+      "ms": 590.3343999999997,
+      "success": true
+    },
+    {
+      "operation": "post",
+      "sample": 3,
+      "phase": "repeat",
+      "ms": 615.6659,
+      "success": true
+    },
+    {
+      "operation": "post",
+      "sample": 4,
+      "phase": "repeat",
+      "ms": 517.3087999999989,
+      "success": true
+    },
+    {
+      "operation": "post",
+      "sample": 5,
+      "phase": "repeat",
+      "ms": 519.3935999999958,
+      "success": true
+    },
+    {
+      "operation": "post",
+      "sample": 6,
+      "phase": "repeat",
+      "ms": 500.1964999999909,
+      "success": true
+    }
+  ],
+  "before": {
+    "followers": 20,
+    "scannedRelationships": 41
+  },
+  "after": {
+    "followers": 20,
+    "scannedRelationships": 41
+  },
+  "measurementPhaseEndedAt": "2026-12-03T04:55:18.871Z",
+  "cleanupDeletedRows": {
+    "tweeter-server-StoryTable-HX1SFT2TSQH6": 6,
+    "tweeter-server-FeedTable-1IV72SB7R717J": 120
+  },
+  "finishedAt": "2026-12-03T04:58:46.796Z",
+  "summary": [
+    {
+      "operation": "feed",
+      "attempted": 6,
+      "successful": 6,
+      "successfulUnder1000ms": 5,
+      "repeatMinMs": 389.8407999999981,
+      "repeatMaxMs": 477.6206999999995,
+      "repeatMedianMs": 445.8829000000005
+    },
+    {
+      "operation": "post",
+      "attempted": 6,
+      "successful": 6,
+      "successfulUnder1000ms": 5,
+      "repeatMinMs": 500.1964999999909,
+      "repeatMaxMs": 615.6659,
+      "repeatMedianMs": 519.3935999999958
+    }
+  ]
+}

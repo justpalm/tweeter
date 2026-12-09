@@ -29,6 +29,8 @@
     "reload": "npm run build && npm run serve",
     "test": "jest --passWithNoTests --testPathIgnorePatterns=integration.test.ts",
     "test:integration": "jest --runInBand --testPathPattern=integration.test.ts",
+    "test:integration:presenter": "jest --runInBand --runTestsByPath test/presenter/PostStatusPresenter.integration.test.ts",
+    "test:baseline:current": "jest --runInBand --runTestsByPath test/performance/currentDataBaseline.integration.test.ts",
     "test:integration:get-user": "jest --runInBand --runTestsByPath test/model/net/GetUser.integration.test.ts",
     "test:integration:login": "jest --runInBand --runTestsByPath test/model/net/Login.integration.test.ts",
     "test:integration:register": "jest --runInBand --runTestsByPath test/model/net/Register.integration.test.ts"

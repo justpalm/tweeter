@@ -1,0 +1,43 @@
+{
+  "startedAt": "2026-12-03T04:49:35.632Z",
+  "alias": "@jp",
+  "region": "us-east-2",
+  "feedPageSize": 10,
+  "apiBaseUrl": "https://we8tshfgt5.execute-api.us-east-2.amazonaws.com/prod",
+  "boundary": "Immediately before ServerFacade invocation through resolution/rejection, including network, backend, JSON decoding and facade mapping; excludes setup/login/pacing/cleanup",
+  "scenario": "Sequential current-data @jp; six first-page feed reads before six marked posts; page size 10; five-second gaps",
+  "limitations": [
+    "Initial does not prove cold start; repeats do not prove warm execution",
+    "API timing is not browser-visible timing",
+    "Small sample and 20-follower scenario cannot establish 10k-follower performance",
+    "No automatic API retries; backend SDK retries remain inside timing",
+    "Relationships must remain stable during the run"
+  ],
+  "samples": [],
+  "cleanupDeletedRows": {
+    "tweeter-server-StoryTable-HX1SFT2TSQH6": 1,
+    "tweeter-server-FeedTable-1IV72SB7R717J": 20
+  },
+  "cleanupVerified": true,
+  "finishedAt": "2026-12-03T04:50:17.086Z",
+  "summary": [
+    {
+      "operation": "feed",
+      "attempted": 0,
+      "successful": 0,
+      "successfulUnder1000ms": 0,
+      "repeatMinMs": null,
+      "repeatMaxMs": null,
+      "repeatMedianMs": null
+    },
+    {
+      "operation": "post",
+      "attempted": 0,
+      "successful": 0,
+      "successfulUnder1000ms": 0,
+      "repeatMinMs": null,
+      "repeatMaxMs": null,
+      "repeatMedianMs": null
+    }
+  ]
+}

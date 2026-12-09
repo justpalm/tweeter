@@ -39,7 +39,7 @@ export class PostStatusPresenter extends Presenter<PostStatusView>{
 
       var postingStatusToastId = "";
 
-      this.doFailureReportingOperation( async () => {
+      await this.doFailureReportingOperation( async () => {
         this.view.setIsLoading(true);
         postingStatusToastId = this.view.displayInfoMessage(
           "Posting status...",
@@ -50,7 +50,7 @@ export class PostStatusPresenter extends Presenter<PostStatusView>{
         await this.service.postStatus(authToken, status);
         
         this.clearPost(event);
-        this.view.displayInfoMessage("Status posted!", 2000);
+        this.view.displayInfoMessage("Successfully Posted!", 2000);
 
         }, "post the status", async () => {
         this.view.deleteMessage(postingStatusToastId);
