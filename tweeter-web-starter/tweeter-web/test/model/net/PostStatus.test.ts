@@ -22,6 +22,20 @@ beforeEach(() => { fixture = installStatusFixture("@student"); });
 afterEach(() => { jest.restoreAllMocks(); });
 
 describe("postStatus local client/server path", () => {
+  it("enforces the complete saved-item budget in the real posting handler before saving or sending", async () => {
+    await expect(handler({ ...request, newStatus: { ...request.newStatus, post: "x".repeat(1000) } }))
+      .rejects.toThrow("bad-request: Post is too large");
+    expect(fixture.stories.size).toBe(0);
+    expect(SQSMessageQueue.prototype.send).not.toHaveBeenCalled();
+  });
+
+  it("checks the stored profile size rather than trusting a small supplied client profile", async () => {
+    fixture.profiles.set("@student", new User("x".repeat(1000), "Author", "@student", "photo.png"));
+    await expect(handler(request)).rejects.toThrow("bad-request: Post is too large");
+    expect(fixture.stories.size).toBe(0);
+    expect(SQSMessageQueue.prototype.send).not.toHaveBeenCalled();
+  });
+
   it.each([undefined, "   "])("rejects missing/blank POST_QUEUE_URL before saving: %s", async value => {
     if (value === undefined) delete process.env.POST_QUEUE_URL;
     else process.env.POST_QUEUE_URL = value;

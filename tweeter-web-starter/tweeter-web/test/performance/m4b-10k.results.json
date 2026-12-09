@@ -1,0 +1,803 @@
+{
+  "run": "b27fdf6f-c7cf-479f-951f-94c9e21619b3",
+  "startedAt": "2026-12-09T17:57:57.594Z",
+  "fixtureFollowers": 10000,
+  "postCalls": 1,
+  "trials": [
+    {
+      "number": 1,
+      "postMarker": "m4b-10k:b27fdf6f-c7cf-479f-951f-94c9e21619b3:trial-1",
+      "startedAt": "2026-12-09T18:08:33.339Z",
+      "observations": [
+        {
+          "scanStartSeconds": 20.006084199999982,
+          "scanEndSeconds": 20.333744999999997,
+          "delivered": 600,
+          "pages": 2,
+          "consumedReadUnits": 101,
+          "scanned": 1174
+        },
+        {
+          "scanStartSeconds": 60.0044192,
+          "scanEndSeconds": 60.52412150000001,
+          "delivered": 2967,
+          "pages": 4,
+          "consumedReadUnits": 288,
+          "scanned": 3541
+        },
+        {
+          "scanStartSeconds": 100.003982,
+          "scanEndSeconds": 100.8395122,
+          "delivered": 5043,
+          "pages": 6,
+          "consumedReadUnits": 453,
+          "scanned": 5617
+        },
+        {
+          "scanStartSeconds": 110.00873369999998,
+          "scanEndSeconds": 111.32421710000001,
+          "delivered": 5550,
+          "pages": 7,
+          "consumedReadUnits": 491,
+          "scanned": 6124
+        },
+        {
+          "scanStartSeconds": 116.00091239999998,
+          "scanEndSeconds": 116.95073180000001,
+          "delivered": 5902,
+          "pages": 7,
+          "consumedReadUnits": 520,
+          "scanned": 6476
+        },
+        {
+          "scanStartSeconds": 120.01235979999997,
+          "scanEndSeconds": 120.97113169999997,
+          "delivered": 6078,
+          "pages": 7,
+          "consumedReadUnits": 534,
+          "scanned": 6652
+        }
+      ],
+      "success": false,
+      "postMs": 2359.897100000002,
+      "postAccepted": true,
+      "savedStatusVerified": true,
+      "savedTimestamp": 1796839715435,
+      "itemBytes": 335,
+      "within120": false,
+      "finishedAt": "2026-12-09T18:10:34.363Z"
+    }
+  ],
+  "feedSamples": [
+    {
+      "phase": "before",
+      "repeat": 0,
+      "page": "first",
+      "ms": 1451.6287000000011,
+      "items": 10,
+      "hasMore": true
+    },
+    {
+      "phase": "before",
+      "repeat": 0,
+      "page": "next",
+      "ms": 390.83499999999185,
+      "items": 1,
+      "hasMore": false
+    },
+    {
+      "phase": "before",
+      "repeat": 1,
+      "page": "first",
+      "ms": 403.44269999998505,
+      "items": 10,
+      "hasMore": true
+    },
+    {
+      "phase": "before",
+      "repeat": 1,
+      "page": "next",
+      "ms": 361.5979000000225,
+      "items": 1,
+      "hasMore": false
+    }
+  ],
+  "cleanupVerified": true,
+  "capacitiesRestored": false,
+  "boundary": "Immediately before real fetch through HTTP response and JSON parsing/validation; network/backend included, setup/session refresh/pacing excluded. Not browser/Presenter or ServerFacade mapping timing.",
+  "limitations": [
+    "Directly seeded owned users, edges and stored sessions; not registration/login/follow-API testing.",
+    "Feed paging uses eleven explicitly seeded owned statuses, not eleven 10k fanouts.",
+    "Initial/repeat does not establish Lambda cold/warm execution.",
+    "Strong scans are not atomic snapshots; a complete observation finishing by 120 seconds establishes an upper bound, a later scan does not.",
+    "Pacing is per-worker estimated application offers, not a strict global write limiter; minute metrics do not establish per-second consumption.",
+    "Queue counts are approximate; no guarantee against arbitrarily late SQS redelivery."
+  ],
+  "capacityHistory": [
+    {
+      "stage": "setup",
+      "at": "2026-12-09T17:58:20.001Z",
+      "actual": {
+        "user": {
+          "r": 1,
+          "w": 200
+        },
+        "follows": {
+          "r": 1,
+          "w": 200
+        },
+        "feed": {
+          "r": 100,
+          "w": 100
+        },
+        "index": {
+          "r": 100,
+          "w": 200
+        }
+      }
+    },
+    {
+      "stage": "measure",
+      "at": "2026-12-09T18:03:02.415Z",
+      "actual": {
+        "user": {
+          "r": 1,
+          "w": 1
+        },
+        "follows": {
+          "r": 1,
+          "w": 5
+        },
+        "feed": {
+          "r": 100,
+          "w": 100
+        },
+        "index": {
+          "r": 100,
+          "w": 5
+        }
+      }
+    },
+    {
+      "stage": "cleanup",
+      "at": "2026-12-09T18:03:18.639Z",
+      "actual": {
+        "user": {
+          "r": 1,
+          "w": 200
+        },
+        "follows": {
+          "r": 1,
+          "w": 200
+        },
+        "feed": {
+          "r": 100,
+          "w": 100
+        },
+        "index": {
+          "r": 100,
+          "w": 200
+        }
+      }
+    },
+    {
+      "stage": "setup",
+      "at": "2026-12-09T18:05:57.447Z",
+      "actual": {
+        "user": {
+          "r": 1,
+          "w": 200
+        },
+        "follows": {
+          "r": 1,
+          "w": 200
+        },
+        "feed": {
+          "r": 100,
+          "w": 100
+        },
+        "index": {
+          "r": 100,
+          "w": 200
+        }
+      }
+    },
+    {
+      "stage": "measure",
+      "at": "2026-12-09T18:08:17.282Z",
+      "actual": {
+        "user": {
+          "r": 1,
+          "w": 1
+        },
+        "follows": {
+          "r": 1,
+          "w": 5
+        },
+        "feed": {
+          "r": 100,
+          "w": 100
+        },
+        "index": {
+          "r": 100,
+          "w": 5
+        }
+      }
+    },
+    {
+      "stage": "cleanup",
+      "at": "2026-12-09T18:12:16.304Z",
+      "actual": {
+        "user": {
+          "r": 1,
+          "w": 200
+        },
+        "follows": {
+          "r": 1,
+          "w": 200
+        },
+        "feed": {
+          "r": 100,
+          "w": 100
+        },
+        "index": {
+          "r": 100,
+          "w": 200
+        }
+      }
+    }
+  ],
+  "membershipVerified": true,
+  "preparationFailures": [
+    {
+      "error": {
+        "name": "AssertionError",
+        "message": "HTTP failed: /lambda/feed/list\n\n400 !== 200\n",
+        "stage": "capacities-measure",
+        "stack": "AssertionError [ERR_ASSERTION]: HTTP failed: /lambda/feed/list\n\n400 !== 200\n\n    at api (C:\\Users\\palme\\AppData\\Local\\Temp\\vscode-agent-codex-sandbox-MLDEFt\\tweeter-m4b-10k-10c82f3288c9462cbb53aa1deb1f8744\\run.cjs:96:42)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async pageSamples (C:\\Users\\palme\\AppData\\Local\\Temp\\vscode-agent-codex-sandbox-MLDEFt\\tweeter-m4b-10k-10c82f3288c9462cbb53aa1deb1f8744\\run.cjs:158:14)\n    at async C:\\Users\\palme\\AppData\\Local\\Temp\\vscode-agent-codex-sandbox-MLDEFt\\tweeter-m4b-10k-10c82f3288c9462cbb53aa1deb1f8744\\run.cjs:242:4"
+      },
+      "feedSamples": [
+        {
+          "phase": "before",
+          "repeat": 0,
+          "page": "first",
+          "ms": 2346.777700000035,
+          "items": 10,
+          "hasMore": true
+        }
+      ],
+      "diagnostic": "Blank author image URL accepted in stored seed data but rejected in next-page cursor. Corrected owned fixture only.",
+      "at": "2026-12-09T18:05:56.867Z"
+    }
+  ],
+  "exactOwnedConditionalReplays": 25,
+  "membershipReverifiedAfterFixtureCorrection": true,
+  "error": {
+    "name": "AssertionError",
+    "message": "Queues did not drain after trial",
+    "stage": "trial-1",
+    "stack": "AssertionError [ERR_ASSERTION]: Queues did not drain after trial\n    at trial (C:\\Users\\palme\\AppData\\Local\\Temp\\vscode-agent-codex-sandbox-MLDEFt\\tweeter-m4b-10k-10c82f3288c9462cbb53aa1deb1f8744\\run.cjs:208:9)\n    at async C:\\Users\\palme\\AppData\\Local\\Temp\\vscode-agent-codex-sandbox-MLDEFt\\tweeter-m4b-10k-10c82f3288c9462cbb53aa1deb1f8744\\run.cjs:267:32"
+  },
+  "queuesObservedDrained": true,
+  "cleanup": {
+    "at": "2026-12-09T18:19:47.244Z",
+    "removedFeedRows": 10011,
+    "removedStoryRows": 1,
+    "feedRemaining": 0,
+    "usersRemaining": 0,
+    "edgesRemaining": 0,
+    "sessionsRemaining": 0,
+    "storyRemaining": 0
+  },
+  "restoreError": {
+    "name": "LimitExceededException",
+    "message": "Subscriber limit exceeded: Provisioned throughput decreases are limited within a given UTC day. After the first 4 decreases, each subsequent decrease in the same UTC day can be performed at most once every 3600 seconds. Number of decreases today: 4. Last decrease at Wednesday, December 9, 2026 at 6:08:16 PM Coordinated Universal Time. Next decrease can be made at Wednesday, December 9, 2026 at 7:08:16 PM Coordinated Universal Time"
+  },
+  "finishedAt": "2026-12-09T18:19:59.623Z",
+  "cloudwatch": {
+    "periodSeconds": 60,
+    "start": "2026-12-09T18:08:00.000Z",
+    "end": "2026-12-09T18:13:00.000Z",
+    "collectedAt": "2026-12-09T18:20:44.207Z",
+    "summary": [
+      {
+        "id": "feedwrites",
+        "status": "Complete",
+        "points": 5,
+        "sum": 10000,
+        "max": 3500,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 900
+          },
+          {
+            "at": "2026-12-09T11:09:00-07:00",
+            "value": 3500
+          },
+          {
+            "at": "2026-12-09T11:10:00-07:00",
+            "value": 3350
+          },
+          {
+            "at": "2026-12-09T11:11:00-07:00",
+            "value": 2250
+          },
+          {
+            "at": "2026-12-09T11:12:00-07:00",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "feedwcu",
+        "status": "Complete",
+        "points": 1,
+        "sum": 100,
+        "max": 100,
+        "values": [
+          {
+            "at": "2026-12-09T11:11:00-07:00",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "id": "feedwritethrottles",
+        "status": "Complete",
+        "points": 0,
+        "sum": null,
+        "max": null,
+        "values": []
+      },
+      {
+        "id": "feedreadthrottles",
+        "status": "Complete",
+        "points": 0,
+        "sum": null,
+        "max": null,
+        "values": []
+      },
+      {
+        "id": "indexreadthrottles",
+        "status": "Complete",
+        "points": 0,
+        "sum": null,
+        "max": null,
+        "values": []
+      },
+      {
+        "id": "followerinvocations",
+        "status": "Complete",
+        "points": 1,
+        "sum": 1,
+        "max": 1,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "followererrors",
+        "status": "Complete",
+        "points": 1,
+        "sum": 0,
+        "max": 0,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "followerthrottles",
+        "status": "Complete",
+        "points": 1,
+        "sum": 0,
+        "max": 0,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "followerdurationmax",
+        "status": "Complete",
+        "points": 1,
+        "sum": 10326.43,
+        "max": 10326.43,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 10326.43
+          }
+        ]
+      },
+      {
+        "id": "followerconcurrencymax",
+        "status": "Complete",
+        "points": 1,
+        "sum": 1,
+        "max": 1,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "feedworkerinvocations",
+        "status": "Complete",
+        "points": 4,
+        "sum": 100,
+        "max": 35,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 10
+          },
+          {
+            "at": "2026-12-09T11:09:00-07:00",
+            "value": 34
+          },
+          {
+            "at": "2026-12-09T11:10:00-07:00",
+            "value": 35
+          },
+          {
+            "at": "2026-12-09T11:11:00-07:00",
+            "value": 21
+          }
+        ]
+      },
+      {
+        "id": "feedworkererrors",
+        "status": "Complete",
+        "points": 4,
+        "sum": 0,
+        "max": 0,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-09T11:09:00-07:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-09T11:10:00-07:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-09T11:11:00-07:00",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "feedworkerthrottles",
+        "status": "Complete",
+        "points": 4,
+        "sum": 0,
+        "max": 0,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-09T11:09:00-07:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-09T11:10:00-07:00",
+            "value": 0
+          },
+          {
+            "at": "2026-12-09T11:11:00-07:00",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "feedworkerdurationmax",
+        "status": "Complete",
+        "points": 4,
+        "sum": 10472.25,
+        "max": 3313.88,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 3313.88
+          },
+          {
+            "at": "2026-12-09T11:09:00-07:00",
+            "value": 2333.83
+          },
+          {
+            "at": "2026-12-09T11:10:00-07:00",
+            "value": 2319.36
+          },
+          {
+            "at": "2026-12-09T11:11:00-07:00",
+            "value": 2505.18
+          }
+        ]
+      },
+      {
+        "id": "feedworkerconcurrencymax",
+        "status": "Complete",
+        "points": 4,
+        "sum": 9,
+        "max": 3,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 2
+          },
+          {
+            "at": "2026-12-09T11:09:00-07:00",
+            "value": 3
+          },
+          {
+            "at": "2026-12-09T11:10:00-07:00",
+            "value": 2
+          },
+          {
+            "at": "2026-12-09T11:11:00-07:00",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "id": "postinvocations",
+        "status": "Complete",
+        "points": 1,
+        "sum": 1,
+        "max": 1,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "posterrors",
+        "status": "Complete",
+        "points": 1,
+        "sum": 0,
+        "max": 0,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "postthrottles",
+        "status": "Complete",
+        "points": 1,
+        "sum": 0,
+        "max": 0,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "postdurationmax",
+        "status": "Complete",
+        "points": 1,
+        "sum": 1295.52,
+        "max": 1295.52,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 1295.52
+          }
+        ]
+      },
+      {
+        "id": "postconcurrencymax",
+        "status": "Complete",
+        "points": 1,
+        "sum": 1,
+        "max": 1,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "id": "feedpageinvocations",
+        "status": "Complete",
+        "points": 1,
+        "sum": 4,
+        "max": 4,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 4
+          }
+        ]
+      },
+      {
+        "id": "feedpageerrors",
+        "status": "Complete",
+        "points": 1,
+        "sum": 0,
+        "max": 0,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "feedpagethrottles",
+        "status": "Complete",
+        "points": 1,
+        "sum": 0,
+        "max": 0,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "id": "feedpagedurationmax",
+        "status": "Complete",
+        "points": 1,
+        "sum": 852.96,
+        "max": 852.96,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 852.96
+          }
+        ]
+      },
+      {
+        "id": "feedpageconcurrencymax",
+        "status": "Complete",
+        "points": 1,
+        "sum": 1,
+        "max": 1,
+        "values": [
+          {
+            "at": "2026-12-09T11:08:00-07:00",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "limitations": [
+      "Minute aggregates do not prove a strict per-second/global WCU ceiling.",
+      "Missing data is unavailable, not evidence of zero errors/throttles.",
+      "Window includes partial boundary minutes; compare timestamps with trial intervals."
+    ]
+  },
+  "restorePending": {
+    "resource": "follows_index",
+    "current": {
+      "r": 100,
+      "w": 200
+    },
+    "target": {
+      "r": 1,
+      "w": 5
+    },
+    "notBefore": "2026-12-09T19:08:22.000Z",
+    "deadline": "2026-12-09T19:23:22.000Z",
+    "reason": "AWS daily GSI provisioned-throughput decrease limit; no earlier decrease allowed.",
+    "processId": 19812,
+    "status": "waiting"
+  },
+  "actualCapacitiesAfterCleanup": {
+    "user": {
+      "r": 1,
+      "w": 1
+    },
+    "follows": {
+      "r": 1,
+      "w": 5
+    },
+    "index": {
+      "r": 100,
+      "w": 200
+    },
+    "feed": {
+      "r": 1,
+      "w": 100
+    },
+    "session": {
+      "r": 1,
+      "w": 1
+    },
+    "story": {
+      "r": 1,
+      "w": 1
+    }
+  },
+  "authorAlias": "@m4b10k-b27fdf6f-c7c-author",
+  "eventualDelivery": {
+    "scanStartedAt": "2026-12-09T18:12:49.833Z",
+    "scanFinishedAt": "2026-12-09T18:12:51.352Z",
+    "delivered": 10000,
+    "exactSavedStatusEquality": true,
+    "pages": 11,
+    "wallClockUpperBoundSeconds": 258.013,
+    "notTheActualCompletionTime": true
+  },
+  "priorSetupAttempt": {
+    "run": "7a10cc40-2c18-4b20-b35c-546a99b78ac2",
+    "error": {
+      "name": "ConditionalCheckFailedException",
+      "message": "The conditional request failed"
+    },
+    "postCalls": 0,
+    "cleanupVerified": true,
+    "capacitiesRestored": true,
+    "conditionFailureCause": "Not established; no HTTP post sent."
+  },
+  "performanceSummary": {
+    "outcome": "FAILED_PERFORMANCE_TARGETS",
+    "validPostTrials": 1,
+    "secondTrialNotRun": "Stopped after known 120-second delivery failure; no second HTTP post.",
+    "postMs": 2359.897100000002,
+    "postBelow1000ms": false,
+    "deliveryWithin120Seconds": false,
+    "deadlineObservation": {
+      "scanStartSeconds": 120.01235979999997,
+      "scanEndSeconds": 120.97113169999997,
+      "delivered": 6078,
+      "pages": 7,
+      "consumedReadUnits": 534,
+      "scanned": 6652
+    },
+    "eventualAll10000Verified": true,
+    "eventualObservationUpperBoundSeconds": 258.013,
+    "feedSamplesMs": [
+      1451.6287000000011,
+      390.83499999999185,
+      403.44269999998505,
+      361.5979000000225
+    ],
+    "feedBelow1000ms": 3,
+    "feedTotal": 4,
+    "initialFeedMs": 1451.6287000000011,
+    "repeatFeedRangeMs": [
+      361.5979000000225,
+      403.44269999998505
+    ],
+    "estimatedFeedItemBytes": 335,
+    "feedProvisionedWCU": 100,
+    "doesNotEstablishBrowserLatency": true
+  },
+  "worktreePreservation": {
+    "existingFilesHashed": 1088,
+    "unexpectedChangesBeforeReportAndAttribution": [],
+    "applicationCodeChanged": false,
+    "deployments": false,
+    "commits": false,
+    "pushes": false
+  },
+  "recoveryDirectory": "C:/Users/palme/AppData/Local/Temp/vscode-agent-codex-sandbox-MLDEFt/tweeter-m4b-10k-10c82f3288c9462cbb53aa1deb1f8744",
+  "pendingRestorationCommand": "node restore.cjs (already running after finalization; bounded continuation, not a recurring automation)"
+}

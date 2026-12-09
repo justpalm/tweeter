@@ -46,6 +46,15 @@ describe("PostStatusPresenter", () => {
     expect(view.deleteMessage).toHaveBeenCalledWith("toast-id");
   });
 
+  it("explains an oversized-post rejection and retains the draft without a success message", async () => {
+    const detail = "Post is too large. Shorten the text; your author information also counts toward the size limit.";
+    postStatus.mockRejectedValue(new Error(`bad-request: ${detail}`));
+    await presenter.submitPost("Large draft", user, token);
+    expect(view.displayErrorMessage).toHaveBeenCalledWith(detail);
+    expect(view.setPost).not.toHaveBeenCalled();
+    expect(view.displayInfoMessage).not.toHaveBeenCalledWith("Successfully Posted!", 2000);
+  });
+
   it("keeps submission pending until posting and view updates finish", async () => {
     let finishPost!: () => void;
     postStatus.mockReturnValue(new Promise<void>(resolve => { finishPost = resolve; }));

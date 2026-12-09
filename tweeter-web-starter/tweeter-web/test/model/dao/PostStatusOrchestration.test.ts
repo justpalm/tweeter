@@ -3,6 +3,7 @@
 import { afterEach, expect, it, jest } from "@jest/globals";
 import { StatusService } from "../../../../tweeter-server/src/model/service/StatusService";
 import { statusFixture } from "../net/helpers/statusFixture";
+import { assertFeedStatusBudget } from "../../../../tweeter-server/src/model/dao/dynamodb/DynamoFeedBudget";
 
 afterEach(() => { jest.restoreAllMocks(); });
 const input = { post: "Saved content  ", timestamp: 0,
@@ -38,6 +39,29 @@ it("does not enqueue until story persistence completes; sends only the exact sav
   expect(f.send.mock.calls).toEqual([[{ version: 1, status: saved }]]);
   expect(f.send.mock.calls[0][0].status).toBe(saved);
   expect(f.feeds.size).toBe(0);
+});
+
+it("applies the injected policy to the stored author and each collision-adjusted timestamp before saving", async () => {
+  const f = setup();
+  f.create.mockResolvedValueOnce(false);
+  const validate = jest.fn((saved: typeof input) => assertFeedStatusBudget(saved, 64));
+  const service = new StatusService(f.factory, () => 1000, f.postQueue, validate);
+  await service.postStatus("session", input);
+  expect(validate.mock.calls.map(([saved]) => saved.timestamp)).toEqual([1000, 1001]);
+  expect(validate.mock.calls[0][0].user).toEqual(f.profiles.get("@owner")!.dto);
+  expect(validate.mock.invocationCallOrder[0]).toBeLessThan(f.create.mock.invocationCallOrder[0]);
+  expect(validate.mock.invocationCallOrder[1]).toBeLessThan(f.create.mock.invocationCallOrder[1]);
+  expect(f.send).toHaveBeenCalledWith({ version: 1, status: validate.mock.calls[1][0] });
+});
+
+it("rejects an over-budget saved status before any story write or queue send", async () => {
+  const f = setup();
+  const service = new StatusService(f.factory, () => 1000, f.postQueue,
+    saved => assertFeedStatusBudget(saved, 64));
+  await expect(service.postStatus("session", { ...input, post: "x".repeat(1000) }))
+    .rejects.toThrow("bad-request: Post is too large");
+  expect(f.create).not.toHaveBeenCalled();
+  expect(f.send).not.toHaveBeenCalled();
 });
 
 it("enqueues only the final successfully saved identity after timestamp collisions", async () => {
