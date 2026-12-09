@@ -37,8 +37,8 @@ for (const [relative, metadata] of Object.entries(lock.packages)) {
   copied++;
 }
 const layerRequire = createRequire(path.join(layer, "package.json"));
-for (const name of ["@aws-sdk/client-s3", "@aws-sdk/client-dynamodb", "@aws-sdk/lib-dynamodb", "bcryptjs", "tweeter-shared"]) {
+for (const name of ["@aws-sdk/client-s3", "@aws-sdk/client-sqs", "@aws-sdk/client-dynamodb", "@aws-sdk/lib-dynamodb", "bcryptjs", "tweeter-shared"]) {
   assert.ok(layerRequire.resolve(name).startsWith(path.join(layer, "node_modules") + path.sep));
   layerRequire(name);
 }
-console.log(`${copied} production packages copied and byte-verified; S3, DynamoDB, bcryptjs, and shared loaded from layer`);
+console.log(`${copied} production packages copied and byte-verified; S3, SQS, DynamoDB, bcryptjs, and shared loaded from layer`);

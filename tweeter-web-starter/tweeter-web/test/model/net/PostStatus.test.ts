@@ -8,17 +8,59 @@ import { StatusService } from "../../../src/model.service/StatusService";
 
 import { installStatusFixture } from "./helpers/statusFixture";
 import { AWSDAOFactory } from "../../../../tweeter-server/src/model/dao/factory/AWSDAOFactory";
+import { SQSMessageQueue } from "../../../../tweeter-server/src/model/queue/sqs/SQSMessageQueue";
+import { SendMessageCommand, SQSClient } from "../../../../tweeter-server/node_modules/@aws-sdk/client-sqs";
 
 const user = new User("Student", "Author", "@student", "https://example.com/author.png");
 const status = new Status("Hello @allen!\nVisit https://example.com", user, 0);
 const token = new AuthToken("post-token", 123456);
 const request = { token: "post-token", newStatus: status.dto };
 
-beforeEach(() => { installStatusFixture("@student"); });
+let fixture: ReturnType<typeof installStatusFixture>;
+beforeEach(() => { fixture = installStatusFixture("@student"); });
 
 afterEach(() => { jest.restoreAllMocks(); });
 
 describe("postStatus local client/server path", () => {
+  it.each([undefined, "   "])("rejects missing/blank POST_QUEUE_URL before saving: %s", async value => {
+    if (value === undefined) delete process.env.POST_QUEUE_URL;
+    else process.env.POST_QUEUE_URL = value;
+    await expect(handler(request)).rejects.toThrow("internal-server-error: POST_QUEUE_URL is required");
+    expect(fixture.stories.size).toBe(0);
+    expect(SQSMessageQueue.prototype.send).not.toHaveBeenCalled();
+  });
+
+  it("routes the saved post through the real queue adapter and awaits SDK acceptance before success", async () => {
+    jest.spyOn(SQSMessageQueue.prototype, "send").mockRestore();
+    let accept!: (result: { MessageId: string }) => void;
+    const send = jest.spyOn(SQSClient.prototype, "send").mockImplementation(() =>
+      new Promise(resolve => { accept = resolve; }));
+    let finished = false;
+    const pending = handler(request).then(response => { finished = true; return response; });
+    await new Promise(resolve => setImmediate(resolve));
+    expect(finished).toBe(false);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0][0]).toBeInstanceOf(SendMessageCommand);
+    const saved = fixture.stories.get("@student")![0];
+    expect(send.mock.calls[0][0].input).toEqual({
+      QueueUrl: process.env.POST_QUEUE_URL, MessageBody: JSON.stringify({ version: 1, status: saved }),
+    });
+    expect(saved.user).toEqual(fixture.profiles.get("@student")!.dto);
+    expect(saved.timestamp).toBeGreaterThan(0);
+    expect(fixture.feeds.size).toBe(0);
+    accept({ MessageId: "accepted" });
+    expect(await pending).toEqual({ success: true, message: null });
+  });
+
+  it("reports unconfirmed SDK acceptance without acknowledging, deleting, or resending the saved post", async () => {
+    jest.spyOn(SQSMessageQueue.prototype, "send").mockRestore();
+    const send = jest.spyOn(SQSClient.prototype, "send").mockImplementation(async () => ({}));
+    await expect(handler(request)).rejects.toThrow("internal-server-error: Story saved");
+    expect(fixture.stories.get("@student")).toHaveLength(1);
+    expect(fixture.feeds.size).toBe(0);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
   it("sends the token and status as JSON and receives an acknowledgement", async () => {
     const fetchMock = jest.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
       expect(url).toBe("https://we8tshfgt5.execute-api.us-east-2.amazonaws.com/prod/lambda/status/post");

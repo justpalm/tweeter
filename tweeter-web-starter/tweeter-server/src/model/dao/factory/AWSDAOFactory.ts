@@ -40,7 +40,19 @@ export class AWSDAOFactory implements DAOFactory {
 
   public getFeedDAO(): FeedDAO {
     if (!this.feedTableName?.trim()) throw new Error("internal-server-error: FEED_TABLE_NAME is required");
-    return this.feedDAO ??= new DynamoFeedDAO(this.feedTableName);
+    if (!this.feedDAO) {
+      const configuredRate = process.env.FEED_WRITE_WCU_PER_SECOND;
+      if (configuredRate !== undefined) {
+        if (!configuredRate.trim() || !Number.isFinite(Number(configuredRate)) ||
+            Number(configuredRate) <= 0 || Number(configuredRate) > 50) {
+          throw new Error("internal-server-error: FEED_WRITE_WCU_PER_SECOND must be greater than zero and at most 50");
+        }
+        this.feedDAO = new DynamoFeedDAO(this.feedTableName, undefined, Number(configuredRate));
+      } else {
+        this.feedDAO = new DynamoFeedDAO(this.feedTableName);
+      }
+    }
+    return this.feedDAO;
   }
 
   public getFollowDAO(): FollowDAO {

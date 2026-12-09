@@ -18,6 +18,7 @@ import { handler as getFollowees } from "../../../../tweeter-server/src/lambda/f
 import { handler as loadMoreFeedItems } from "../../../../tweeter-server/src/lambda/status/LoadMoreFeedItemsLambda";
 import { handler as loadMoreStoryItems } from "../../../../tweeter-server/src/lambda/status/LoadMoreStoryItemsLambda";
 import { handler as postStatus } from "../../../../tweeter-server/src/lambda/status/PostStatusLambda";
+import { SQSMessageQueue } from "../../../../tweeter-server/src/model/queue/sqs/SQSMessageQueue";
 
 const user = { firstName: "Allen", lastName: "Anderson", alias: "@allen", imageUrl: "https://example.com/a.png" };
 const status = { post: "Hello @amy!\nhttps://example.com", user, timestamp: 0 };
@@ -27,6 +28,8 @@ const passwordHash = hashSync("secret", 4); // Low cost only for this local fixt
 
 // This suite tests request validation, so profile/session lookups must not contact DynamoDB.
 beforeEach(() => {
+  jest.replaceProperty(process, "env", { ...process.env, POST_QUEUE_URL: "https://example.test/posts" });
+  jest.spyOn(SQSMessageQueue.prototype, "send").mockResolvedValue(undefined);
   jest.spyOn(AWSDAOFactory.prototype, "getStoryDAO").mockReturnValue({
     createStatus: async () => true, getStory: async () => ({ items: [], hasMore: false }),
   });

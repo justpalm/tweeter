@@ -124,7 +124,7 @@ Resources:
 
           /lambda/status/post:
             post:
-              description: Authenticates the stored session, saves a status in the session owner's story, and materializes current followers' feeds before acknowledging. Author profile and posting timestamp come from the server. Existing newStatus DTO and success/message response are preserved. Partial delivery can persist some copies before an error; a repeated HTTP submission is a new post.
+              description: Authenticates the stored session, saves the server-authored status, and awaits PostQueue acceptance. Feed delivery is asynchronous. Story save and enqueue are not atomic; a repeated HTTP submission is a new post.
               consumes: *commonConsumes
               produces: *commonProduces
               x-amazon-apigateway-integration:
@@ -326,13 +326,27 @@ Resources:
 
 
   #
-  # SQS Queues  (This will become relevant in Milestone 4. For M3, leave this section commented out.)
+  # Milestone 4B standard queues. DLQs and alarms remain deferred.
   #
 
-  #   MyQueue:
-  #     Type: AWS::SQS::Queue
-  #     Properties:
-  #       QueueName: MyQueue
+  # AI-assisted: see AI-ATTRIBUTION.md
+  PostQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub ${AWS::StackName}-post
+      DelaySeconds: 0
+      MessageRetentionPeriod: 345600
+      SqsManagedSseEnabled: true
+      VisibilityTimeout: 360
+
+  FeedUpdateQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub ${AWS::StackName}-feed-update
+      DelaySeconds: 0
+      MessageRetentionPeriod: 345600
+      SqsManagedSseEnabled: true
+      VisibilityTimeout: 180
 
 
   #
@@ -358,7 +372,10 @@ Resources:
     Properties:
       FunctionName: PostStatusLambda
       Handler: lambda/status/PostStatusLambda.handler
-      Policies: *commonPolicies
+      Role: !GetAtt PostStatusLambdaRole.Arn
+      Environment:
+        Variables:
+          POST_QUEUE_URL: !Ref PostQueue
       Events:
         PostApi:
           Type: Api
@@ -559,21 +576,143 @@ Resources:
 
 
   #
-  # SQS Queue Lambda Functions  (This will become relevant in Milestone 4. For M3, leave this section commented out.)
+  # SQS workers. Mapping concurrency is not a database write-rate limiter.
   #
 
-  #   MyQueueFunction:
-  #     Type: AWS::Serverless::Function
-  #     Properties:
-  #       FunctionName: MyQueueFunction
-  #       Handler: <PATH TO LAMBDA HANDLER>
-  #       Policies: *commonPolicies
-  #       Events:
-  #         SQSTrigger:
-  #           Type: SQS
-  #           Properties:
-  #             Queue: !GetAtt MyQueue.Arn
-  #             Enabled: true
+  # AI-assisted: see AI-ATTRIBUTION.md
+  FollowerWorkerLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-FollowerWorkerLambda
+      Handler: lambda/queue/production/FollowerWorkerLambda.handler
+      Role: !GetAtt FollowerWorkerLambdaRole.Arn
+      Timeout: 60
+      Environment:
+        Variables:
+          FEED_UPDATE_QUEUE_URL: !Ref FeedUpdateQueue
+      Events:
+        PostMessages:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt PostQueue.Arn
+            Enabled: true
+            BatchSize: 1
+            MaximumBatchingWindowInSeconds: 0
+            FunctionResponseTypes:
+              - ReportBatchItemFailures
+            ScalingConfig:
+              MaximumConcurrency: 2
+
+  FeedUpdateWorkerLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-FeedUpdateWorkerLambda
+      Handler: lambda/queue/production/FeedUpdateWorkerLambda.handler
+      Role: !GetAtt FeedUpdateWorkerLambdaRole.Arn
+      Timeout: 30
+      Environment:
+        Variables:
+          FEED_WRITE_WCU_PER_SECOND: "48"
+      Events:
+        FeedUpdateMessages:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt FeedUpdateQueue.Arn
+            Enabled: true
+            BatchSize: 1
+            MaximumBatchingWindowInSeconds: 0
+            FunctionResponseTypes:
+              - ReportBatchItemFailures
+            ScalingConfig:
+              MaximumConcurrency: 2
+
+  # Explicit roles avoid SAM's wildcard logging policy on these three functions.
+  # Reuse the posting role's existing SAM-generated logical ID.
+  PostStatusLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: &lambdaTrust
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: PostStatusAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: dynamodb:GetItem
+                Resource: !GetAtt UserTable.Arn
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:UpdateItem
+                Resource: !GetAtt AuthTokenTable.Arn
+              - Effect: Allow
+                Action: dynamodb:PutItem
+                Resource: !GetAtt StoryTable.Arn
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource: !GetAtt PostQueue.Arn
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/PostStatusLambda:*
+
+  FollowerWorkerLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: *lambdaTrust
+      Policies:
+        - PolicyName: FollowerWorkerAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: dynamodb:Query
+                Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${FollowTableName}/index/${FollowIndexName}
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource: !GetAtt FeedUpdateQueue.Arn
+              - Effect: Allow
+                Action: &consumeQueue
+                  - sqs:ReceiveMessage
+                  - sqs:DeleteMessage
+                  - sqs:GetQueueAttributes
+                Resource: !GetAtt PostQueue.Arn
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-FollowerWorkerLambda:*
+
+  FeedUpdateWorkerLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: *lambdaTrust
+      Policies:
+        - PolicyName: FeedUpdateWorkerAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: dynamodb:BatchWriteItem
+                Resource: !GetAtt FeedTable.Arn
+              - Effect: Allow
+                Action: *consumeQueue
+                Resource: !GetAtt FeedUpdateQueue.Arn
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-FeedUpdateWorkerLambda:*
 
 
   #
@@ -678,7 +817,7 @@ Resources:
       BillingMode: PROVISIONED
       ProvisionedThroughput:
         ReadCapacityUnits: 1
-        WriteCapacityUnits: 1
+        WriteCapacityUnits: 100
 
   # followTable:  ##### TODO: Change to match the table name
   #   Type: AWS::DynamoDB::Table

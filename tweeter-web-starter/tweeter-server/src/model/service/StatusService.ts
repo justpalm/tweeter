@@ -2,10 +2,15 @@
 import type { StatusDto } from "tweeter-shared";
 import type { DAOFactory } from "../dao/factory/DAOFactory";
 import type { StatusCursor } from "../dao/StoryDAO";
+import type { PostQueue } from "../queue/MessageQueue";
 import { AuthorizationService } from "./AuthorizationService";
 
 export class StatusService {
-  public constructor(private readonly daoFactory: DAOFactory, private readonly now = () => Date.now()) {}
+  public constructor(
+    private readonly daoFactory: DAOFactory,
+    private readonly now = () => Date.now(),
+    private readonly postQueue?: PostQueue,
+  ) {}
 
   public loadMoreStoryItems(token: string, userAlias: string, pageSize: number,
     lastItem: StatusDto | null): Promise<[StatusDto[], boolean]> {
@@ -44,17 +49,20 @@ export class StatusService {
     if (Buffer.byteLength(newStatus.post, "utf8") > 10_000) {
       throw new Error("bad-request: Post must not exceed 10000 UTF-8 bytes");
     }
-    // Freeze this request's recipients before writing. Follow/unfollow never
-    // backfill or delete feed rows; concurrent relationship changes are not a snapshot.
-    const recipients = await this.daoFactory.getFollowDAO().getPostingFollowers(authorAlias);
+    // Reads need no queue, but posting must fail before saving if none is wired.
+    if (!this.postQueue) throw new Error("internal-server-error: Post queue is required");
     const story = this.daoFactory.getStoryDAO();
-    const feed = this.daoFactory.getFeedDAO();
     let status: StatusDto = { post: newStatus.post, user: author.dto, timestamp: this.now() };
     for (let attempt = 0; attempt < 10; attempt++) {
       if (await story.createStatus(status)) {
-        // Synchronous 4A delivery. A failure can leave the story and some feed
-        // copies saved; a new HTTP submission is a new post, not an idempotent retry.
-        await feed.addToFeeds(recipients, status);
+        try {
+          // Acceptance is not completed delivery. Preserve the exact saved identity.
+          await this.postQueue.send({ version: 1, status });
+        } catch {
+          // A failed/ambiguous send may already have been accepted. Keep the story;
+          // never roll back, resave, or retry the entire post automatically.
+          throw new Error("internal-server-error: Story saved, but feed delivery acceptance could not be confirmed; posting again may create a duplicate");
+        }
         return;
       }
       // Conditional insertion handles concurrent posts from the same author.

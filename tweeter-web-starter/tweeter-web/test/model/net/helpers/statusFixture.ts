@@ -5,8 +5,13 @@ import type { DAOFactory } from "../../../../../tweeter-server/src/model/dao/fac
 import type { StatusCursor } from "../../../../../tweeter-server/src/model/dao/StoryDAO";
 import { jest } from "@jest/globals";
 import { AWSDAOFactory } from "../../../../../tweeter-server/src/model/dao/factory/AWSDAOFactory";
+import type { PostQueue } from "../../../../../tweeter-server/src/model/queue/MessageQueue";
+import type { PostMessage } from "../../../../../tweeter-server/src/model/queue/StatusMessages";
+import { SQSMessageQueue } from "../../../../../tweeter-server/src/model/queue/sqs/SQSMessageQueue";
+import { FollowerWorker } from "../../../../../tweeter-server/src/model/worker/FollowerWorker";
+import { FeedUpdateWorker } from "../../../../../tweeter-server/src/model/worker/FeedUpdateWorker";
 
-/** Keep the real handler/service/JSON path, substituting only storage. */
+/** Keep the real handler/service/JSON path, substituting storage and queue I/O. */
 export function installStatusFixture(ownerAlias: string) {
   const fixture = statusFixture(ownerAlias);
   const factory = fixture.factory;
@@ -15,6 +20,10 @@ export function installStatusFixture(ownerAlias: string) {
   jest.spyOn(AWSDAOFactory.prototype, "getFollowDAO").mockImplementation(factory.getFollowDAO);
   jest.spyOn(AWSDAOFactory.prototype, "getUserDAO").mockImplementation(factory.getUserDAO);
   jest.spyOn(AWSDAOFactory.prototype, "getAuthTokenDAO").mockImplementation(factory.getAuthTokenDAO);
+  jest.replaceProperty(process, "env", { ...process.env, POST_QUEUE_URL: "https://example.test/posts" });
+  jest.spyOn(SQSMessageQueue.prototype, "send").mockImplementation(async message => {
+    await fixture.postQueue.send(message as PostMessage);
+  });
   return fixture;
 }
 
@@ -26,6 +35,8 @@ export function statusFixture(ownerAlias = "@owner") {
   const followers = new Set(["@reader"]);
   const stories = new Map<string, StatusDto[]>();
   const feeds = new Map<string, StatusDto[]>();
+  const posts: PostMessage[] = [];
+  const postQueue: PostQueue = { send: async message => { posts.push(message); } };
   const compare = (a: StatusCursor, b: StatusCursor) =>
     b.timestamp - a.timestamp || b.authorAlias.localeCompare(a.authorAlias);
   const cursor = (s: StatusDto): StatusCursor => ({ authorAlias: s.user.alias, timestamp: s.timestamp });
@@ -45,7 +56,10 @@ export function statusFixture(ownerAlias = "@owner") {
     getFollowDAO: () => ({ getPostingFollowers: async () => [...followers],
       follow: async () => true, unfollow: async () => true, isFollowing: async () => false,
       getCounts: async () => ({ followerCount: 0, followeeCount: 0 }),
-      getFollowers: async () => ({ aliases: [], hasMore: false }), getFollowees: async () => ({ aliases: [], hasMore: false }) }),
+      getFollowers: async (_alias, size, after) => {
+        const aliases = [...followers].sort().filter(alias => after === null || alias > after);
+        return { aliases: aliases.slice(0, size), hasMore: aliases.length > size };
+      }, getFollowees: async () => ({ aliases: [], hasMore: false }) }),
     getImageDAO: () => { throw new Error("Unexpected image storage"); },
   };
   const story: ReturnType<DAOFactory["getStoryDAO"]> = {
@@ -63,5 +77,12 @@ export function statusFixture(ownerAlias = "@owner") {
     },
     getFeed: async (alias, size, after) => page(feeds.get(alias) ?? [], size, after),
   };
-  return { factory, profiles, followers, stories, feeds, story, feed };
+  // Explicitly simulate later processing; enqueue itself never updates feeds.
+  const deliverQueuedPosts = async () => {
+    const worker = new FollowerWorker(factory.getFollowDAO(), {
+      send: async message => { await new FeedUpdateWorker(feed).process(message); },
+    });
+    while (posts.length) await worker.process(posts.shift()!);
+  };
+  return { factory, profiles, followers, stories, feeds, story, feed, posts, postQueue, deliverQueuedPosts };
 }
