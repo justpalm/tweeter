@@ -16,6 +16,23 @@ const feedUrl = "https://sqs.us-east-2.amazonaws.com/123456789012/feed-updates";
 
 afterEach(() => { jest.restoreAllMocks(); });
 
+it("FIFO uses one shared group and stable deduplication without conflating pages or posts", async () => {
+  const send = jest.spyOn(SQSClient.prototype, "send").mockImplementation(async () => ({ MessageId: "accepted" }));
+  const queue = new SQSMessageQueue<FeedUpdateMessage>(feedUrl + ".fifo", undefined, "feed-writes");
+  await queue.send(job);
+  await queue.send(JSON.parse(JSON.stringify(job)));
+  await queue.send({ ...job, recipientAliases: ["@next-page"] });
+  await queue.send({ ...job, status: { ...job.status, timestamp: job.status.timestamp + 1 } });
+  const inputs = send.mock.calls.map(call => call[0].input as {
+    MessageGroupId: string; MessageDeduplicationId: string; MessageBody: string;
+  });
+  expect(inputs.every(input => input.MessageGroupId === "feed-writes")).toBe(true);
+  expect(inputs[0].MessageDeduplicationId).toMatch(/^[a-f0-9]{64}$/);
+  expect(inputs[1].MessageDeduplicationId).toBe(inputs[0].MessageDeduplicationId);
+  expect(new Set([inputs[0], inputs[2], inputs[3]].map(input => input.MessageDeduplicationId)).size).toBe(3);
+  expect(JSON.parse(inputs[0].MessageBody)).toEqual(job);
+});
+
 it("sends the saved post to its configured queue as JSON and resolves without changing it", async () => {
   const send = jest.spyOn(SQSClient.prototype, "send").mockImplementation(async () => ({ MessageId: "post-id" }));
   const queue: PostQueue = new SQSMessageQueue<PostMessage>(postUrl);

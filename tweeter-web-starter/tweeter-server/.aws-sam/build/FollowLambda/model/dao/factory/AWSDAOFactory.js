@@ -41,7 +41,20 @@ class AWSDAOFactory {
     getFeedDAO() {
         if (!this.feedTableName?.trim())
             throw new Error("internal-server-error: FEED_TABLE_NAME is required");
-        return this.feedDAO ??= new DynamoFeedDAO_1.DynamoFeedDAO(this.feedTableName);
+        if (!this.feedDAO) {
+            const configuredRate = process.env.FEED_WRITE_WCU_PER_SECOND;
+            if (configuredRate !== undefined) {
+                if (!configuredRate.trim() || !Number.isFinite(Number(configuredRate)) ||
+                    Number(configuredRate) <= 0 || Number(configuredRate) > 100) {
+                    throw new Error("internal-server-error: FEED_WRITE_WCU_PER_SECOND must be greater than zero and at most 100");
+                }
+                this.feedDAO = new DynamoFeedDAO_1.DynamoFeedDAO(this.feedTableName, undefined, Number(configuredRate));
+            }
+            else {
+                this.feedDAO = new DynamoFeedDAO_1.DynamoFeedDAO(this.feedTableName);
+            }
+        }
+        return this.feedDAO;
     }
     getFollowDAO() {
         if (!this.followTableName?.trim() || !this.userTableName?.trim() || !this.followIndexName?.trim()) {

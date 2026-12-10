@@ -44,8 +44,8 @@ export class AWSDAOFactory implements DAOFactory {
       const configuredRate = process.env.FEED_WRITE_WCU_PER_SECOND;
       if (configuredRate !== undefined) {
         if (!configuredRate.trim() || !Number.isFinite(Number(configuredRate)) ||
-            Number(configuredRate) <= 0 || Number(configuredRate) > 50) {
-          throw new Error("internal-server-error: FEED_WRITE_WCU_PER_SECOND must be greater than zero and at most 50");
+            Number(configuredRate) <= 0 || Number(configuredRate) > 100) {
+          throw new Error("internal-server-error: FEED_WRITE_WCU_PER_SECOND must be greater than zero and at most 100");
         }
         this.feedDAO = new DynamoFeedDAO(this.feedTableName, undefined, Number(configuredRate));
       } else {

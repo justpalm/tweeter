@@ -7,6 +7,6 @@ architecture = "x86_64"
 handler = "lambda/follow/GetFolloweesLambda.handler"
 manifest_hash = ""
 packagetype = "Zip"
-functions = ["PostStatusLambda", "LoadMoreFeedItemsLambda", "LoadMoreStoryItemsLambda", "GetUserLambda", "LogoutLambda", "LoginLambda", "RegisterLambda", "UnfollowLambda", "FollowLambda", "IsFollowingLambda", "GetFolloweesLambda", "GetFollowersLambda", "GetFolloweeCountLambda", "GetFollowerCountLambda"]
+functions = ["PostStatusLambda", "LoadMoreFeedItemsLambda", "LoadMoreStoryItemsLambda", "GetUserLambda", "LogoutLambda", "LoginLambda", "RegisterLambda", "UnfollowLambda", "FollowLambda", "IsFollowingLambda", "GetFolloweesLambda", "GetFollowersLambda", "GetFolloweeCountLambda", "GetFollowerCountLambda", "FollowerWorkerLambda", "FeedUpdateWorkerLambda"]
 
 [layer_build_definitions]

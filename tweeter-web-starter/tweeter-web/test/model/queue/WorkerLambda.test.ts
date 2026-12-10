@@ -18,6 +18,7 @@ function boundaryTests<T extends PostMessage>(
   message: T,
   createHandler: (worker: { process(message: T): Promise<void> }) =>
     (event: SQSBatchEvent) => Promise<SQSBatchResponse>,
+  fifo = false,
 ) {
   describe(name, () => {
     function setup() {
@@ -34,7 +35,7 @@ function boundaryTests<T extends PostMessage>(
       expect(process.mock.calls).toEqual([[message], [message]]);
     });
 
-    it("reports only failed IDs and continues after parse, rejected, and synchronous worker failures", async () => {
+    it("reports failures and preserves standard or FIFO failure semantics", async () => {
       const { process, handler } = setup();
       process.mockRejectedValueOnce(new Error("worker failed"))
         .mockResolvedValueOnce(undefined)
@@ -44,11 +45,15 @@ function boundaryTests<T extends PostMessage>(
         record("success-middle", message), record("worker-throw", message),
         record("success-last", message),
       ] });
-      expect(response).toEqual({ batchItemFailures: [
+      expect(response).toEqual({ batchItemFailures: fifo ? [
+        { itemIdentifier: "worker-rejection" }, { itemIdentifier: "bad-json" },
+        { itemIdentifier: "success-middle" }, { itemIdentifier: "worker-throw" },
+        { itemIdentifier: "success-last" },
+      ] : [
         { itemIdentifier: "worker-rejection" }, { itemIdentifier: "bad-json" },
         { itemIdentifier: "worker-throw" },
       ] });
-      expect(process).toHaveBeenCalledTimes(4);
+      expect(process).toHaveBeenCalledTimes(fifo ? 1 : 4);
     });
 
     it.each([
@@ -92,7 +97,15 @@ function boundaryTests<T extends PostMessage>(
 }
 
 boundaryTests("FollowerWorker Lambda boundary", post, createFollowerWorkerHandler);
-boundaryTests("FeedUpdateWorker Lambda boundary", job, createFeedUpdateWorkerHandler);
+boundaryTests("FeedUpdateWorker Lambda boundary", job, createFeedUpdateWorkerHandler, true);
+
+it("FIFO preserves preceding successes but does not process the suffix after malformed JSON", async () => {
+  const process = jest.fn<() => Promise<void>>().mockResolvedValue(undefined);
+  const handler = createFeedUpdateWorkerHandler({ process });
+  expect(await handler({ Records: [record("ok", job), { messageId: "bad", body: "{" }, record("later", job)] }))
+    .toEqual({ batchItemFailures: [{ itemIdentifier: "bad" }, { itemIdentifier: "later" }] });
+  expect(process).toHaveBeenCalledTimes(1);
+});
 
 it.each([undefined, [], [" "], Array(101).fill("@reader")])(
   "feed boundary validates recipient aliases rather than accepting a post envelope: %#", async recipientAliases => {

@@ -112,12 +112,10 @@ Resources:
         paths:
           /lambda/status/post:
             post:
-              description: Authenticates the stored session, saves a status in the
-                session owner's story, and materializes current followers' feeds before
-                acknowledging. Author profile and posting timestamp come from the
-                server. Existing newStatus DTO and success/message response are preserved.
-                Partial delivery can persist some copies before an error; a repeated
-                HTTP submission is a new post.
+              description: Authenticates the stored session, saves the server-authored
+                status, and awaits PostQueue acceptance. Feed delivery is asynchronous.
+                Story save and enqueue are not atomic; a repeated HTTP submission
+                is a new post.
               consumes:
               - application/json
               produces:
@@ -1041,6 +1039,24 @@ Resources:
                   headers:
                     Access-Control-Allow-Origin:
                       type: string
+  PostQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName:
+        Fn::Sub: ${AWS::StackName}-post
+      DelaySeconds: 0
+      MessageRetentionPeriod: 345600
+      SqsManagedSseEnabled: true
+      VisibilityTimeout: 360
+  FeedUpdateQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName:
+        Fn::Sub: ${AWS::StackName}-feed-update
+      DelaySeconds: 0
+      MessageRetentionPeriod: 345600
+      SqsManagedSseEnabled: true
+      VisibilityTimeout: 361
   tweeterLayer:
     Type: AWS::Serverless::LayerVersion
     Properties:
@@ -1055,13 +1071,14 @@ Resources:
     Properties:
       FunctionName: PostStatusLambda
       Handler: lambda/status/PostStatusLambda.handler
-      Policies:
-      - AWSLambdaBasicExecutionRole
-      - AmazonSESFullAccess
-      - CloudWatchFullAccess
-      - AmazonDynamoDBFullAccess
-      - AmazonS3FullAccess
-      - AmazonSQSFullAccess
+      Role:
+        Fn::GetAtt:
+        - PostStatusLambdaRole
+        - Arn
+      Environment:
+        Variables:
+          POST_QUEUE_URL:
+            Ref: PostQueue
       Events:
         PostApi:
           Type: Api
@@ -1376,6 +1393,196 @@ Resources:
       CodeUri: GetFollowerCountLambda
     Metadata:
       SamResourceId: GetFollowerCountLambda
+  FollowerWorkerLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName:
+        Fn::Sub: ${AWS::StackName}-FollowerWorkerLambda
+      Handler: lambda/queue/production/FollowerWorkerLambda.handler
+      Role:
+        Fn::GetAtt:
+        - FollowerWorkerLambdaRole
+        - Arn
+      Timeout: 60
+      Environment:
+        Variables:
+          FEED_UPDATE_QUEUE_URL:
+            Ref: FeedUpdateQueue
+      Events:
+        PostMessages:
+          Type: SQS
+          Properties:
+            Queue:
+              Fn::GetAtt:
+              - PostQueue
+              - Arn
+            Enabled: true
+            BatchSize: 1
+            MaximumBatchingWindowInSeconds: 0
+            FunctionResponseTypes:
+            - ReportBatchItemFailures
+            ScalingConfig:
+              MaximumConcurrency: 2
+      CodeUri: FollowerWorkerLambda
+    Metadata:
+      SamResourceId: FollowerWorkerLambda
+  FeedUpdateWorkerLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName:
+        Fn::Sub: ${AWS::StackName}-FeedUpdateWorkerLambda
+      Handler: lambda/queue/production/FeedUpdateWorkerLambda.handler
+      Role:
+        Fn::GetAtt:
+        - FeedUpdateWorkerLambdaRole
+        - Arn
+      Timeout: 60
+      ReservedConcurrentExecutions: 1
+      Environment:
+        Variables:
+          FEED_WRITE_WCU_PER_SECOND: '100'
+      Events:
+        FeedUpdateMessages:
+          Type: SQS
+          Properties:
+            Queue:
+              Fn::GetAtt:
+              - FeedUpdateQueue
+              - Arn
+            Enabled: true
+            BatchSize: 25
+            MaximumBatchingWindowInSeconds: 1
+            FunctionResponseTypes:
+            - ReportBatchItemFailures
+      CodeUri: FeedUpdateWorkerLambda
+    Metadata:
+      SamResourceId: FeedUpdateWorkerLambda
+  PostStatusLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+        - Effect: Allow
+          Principal:
+            Service: lambda.amazonaws.com
+          Action: sts:AssumeRole
+      Policies:
+      - PolicyName: PostStatusAccess
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action: dynamodb:GetItem
+            Resource:
+              Fn::GetAtt:
+              - UserTable
+              - Arn
+          - Effect: Allow
+            Action:
+            - dynamodb:GetItem
+            - dynamodb:UpdateItem
+            Resource:
+              Fn::GetAtt:
+              - AuthTokenTable
+              - Arn
+          - Effect: Allow
+            Action: dynamodb:PutItem
+            Resource:
+              Fn::GetAtt:
+              - StoryTable
+              - Arn
+          - Effect: Allow
+            Action: sqs:SendMessage
+            Resource:
+              Fn::GetAtt:
+              - PostQueue
+              - Arn
+          - Effect: Allow
+            Action:
+            - logs:CreateLogGroup
+            - logs:CreateLogStream
+            - logs:PutLogEvents
+            Resource:
+              Fn::Sub: arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/PostStatusLambda:*
+  FollowerWorkerLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+        - Effect: Allow
+          Principal:
+            Service: lambda.amazonaws.com
+          Action: sts:AssumeRole
+      Policies:
+      - PolicyName: FollowerWorkerAccess
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action: dynamodb:Query
+            Resource:
+              Fn::Sub: arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${FollowTableName}/index/${FollowIndexName}
+          - Effect: Allow
+            Action: sqs:SendMessage
+            Resource:
+              Fn::GetAtt:
+              - FeedUpdateQueue
+              - Arn
+          - Effect: Allow
+            Action:
+            - sqs:ReceiveMessage
+            - sqs:DeleteMessage
+            - sqs:GetQueueAttributes
+            Resource:
+              Fn::GetAtt:
+              - PostQueue
+              - Arn
+          - Effect: Allow
+            Action:
+            - logs:CreateLogGroup
+            - logs:CreateLogStream
+            - logs:PutLogEvents
+            Resource:
+              Fn::Sub: arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-FollowerWorkerLambda:*
+  FeedUpdateWorkerLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+        - Effect: Allow
+          Principal:
+            Service: lambda.amazonaws.com
+          Action: sts:AssumeRole
+      Policies:
+      - PolicyName: FeedUpdateWorkerAccess
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action: dynamodb:BatchWriteItem
+            Resource:
+              Fn::GetAtt:
+              - FeedTable
+              - Arn
+          - Effect: Allow
+            Action:
+            - sqs:ReceiveMessage
+            - sqs:DeleteMessage
+            - sqs:GetQueueAttributes
+            Resource:
+              Fn::GetAtt:
+              - FeedUpdateQueue
+              - Arn
+          - Effect: Allow
+            Action:
+            - logs:CreateLogGroup
+            - logs:CreateLogStream
+            - logs:PutLogEvents
+            Resource:
+              Fn::Sub: arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-FeedUpdateWorkerLambda:*
   ProfileImageBucket:
     Type: AWS::S3::Bucket
     DeletionPolicy: Retain
@@ -1466,7 +1673,7 @@ Resources:
       BillingMode: PROVISIONED
       ProvisionedThroughput:
         ReadCapacityUnits: 1
-        WriteCapacityUnits: 1
+        WriteCapacityUnits: 100
 Outputs:
   ProfileImageBucketName:
     Description: Profile photo bucket for registration and owned live-test fixtures

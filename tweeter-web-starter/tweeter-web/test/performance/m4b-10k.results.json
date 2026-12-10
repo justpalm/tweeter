@@ -707,7 +707,12 @@
     "deadline": "2026-12-09T19:23:22.000Z",
     "reason": "AWS daily GSI provisioned-throughput decrease limit; no earlier decrease allowed.",
     "processId": 19812,
-    "status": "waiting"
+    "status": "needs-attention",
+    "lastError": {
+      "name": "Error",
+      "message": "Bounded restoration did not complete",
+      "at": "2026-12-09T19:08:30.073Z"
+    }
   },
   "actualCapacitiesAfterCleanup": {
     "user": {

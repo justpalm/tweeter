@@ -326,7 +326,7 @@ Resources:
 
 
   #
-  # Milestone 4B standard queues. DLQs and alarms remain deferred.
+  # Standard posting queue and single-group FIFO feed queue. DLQs remain deferred.
   #
 
   # AI-assisted: see AI-ATTRIBUTION.md
@@ -342,11 +342,12 @@ Resources:
   FeedUpdateQueue:
     Type: AWS::SQS::Queue
     Properties:
-      QueueName: !Sub ${AWS::StackName}-feed-update
+      QueueName: !Sub ${AWS::StackName}-feed-update.fifo
+      FifoQueue: true
       DelaySeconds: 0
       MessageRetentionPeriod: 345600
       SqsManagedSseEnabled: true
-      VisibilityTimeout: 180
+      VisibilityTimeout: 361
 
 
   #
@@ -609,22 +610,22 @@ Resources:
       FunctionName: !Sub ${AWS::StackName}-FeedUpdateWorkerLambda
       Handler: lambda/queue/production/FeedUpdateWorkerLambda.handler
       Role: !GetAtt FeedUpdateWorkerLambdaRole.Arn
-      Timeout: 30
+      Timeout: 60
       Environment:
         Variables:
-          FEED_WRITE_WCU_PER_SECOND: "48"
+          FEED_WRITE_WCU_PER_SECOND: "100"
       Events:
         FeedUpdateMessages:
           Type: SQS
           Properties:
             Queue: !GetAtt FeedUpdateQueue.Arn
             Enabled: true
-            BatchSize: 1
-            MaximumBatchingWindowInSeconds: 0
+            # Records remain sequential within each worker's write budget.
+            BatchSize: 10
             FunctionResponseTypes:
               - ReportBatchItemFailures
-            ScalingConfig:
-              MaximumConcurrency: 2
+            # All jobs use one FIFO MessageGroupId, so only one invocation runs.
+            # No reserved concurrency or mapping concurrency limit is required.
 
   # Explicit roles avoid SAM's wildcard logging policy on these three functions.
   # Reuse the posting role's existing SAM-generated logical ID.
@@ -760,8 +761,8 @@ Resources:
           KeyType: HASH
       BillingMode: PROVISIONED
       ProvisionedThroughput:
-        ReadCapacityUnits: 1
-        WriteCapacityUnits: 1
+        ReadCapacityUnits: 100
+        WriteCapacityUnits: 100
 
   # Sessions; userAlias and lastActiveTimestamp are non-key item attributes.
   AuthTokenTable:
@@ -775,8 +776,8 @@ Resources:
           KeyType: HASH
       BillingMode: PROVISIONED
       ProvisionedThroughput:
-        ReadCapacityUnits: 1
-        WriteCapacityUnits: 1
+        ReadCapacityUnits: 100
+        WriteCapacityUnits: 100
 
   # AI-assisted: see AI-ATTRIBUTION.md. Proposed resources; created only on deployment.
   StoryTable:
@@ -796,8 +797,8 @@ Resources:
           KeyType: RANGE
       BillingMode: PROVISIONED
       ProvisionedThroughput:
-        ReadCapacityUnits: 1
-        WriteCapacityUnits: 1
+        ReadCapacityUnits: 100
+        WriteCapacityUnits: 100
 
   FeedTable:
     Type: AWS::DynamoDB::Table
@@ -816,7 +817,7 @@ Resources:
           KeyType: RANGE
       BillingMode: PROVISIONED
       ProvisionedThroughput:
-        ReadCapacityUnits: 1
+        ReadCapacityUnits: 100
         WriteCapacityUnits: 100
 
   # followTable:  ##### TODO: Change to match the table name

@@ -5,5 +5,5 @@ import { createSQSBatchHandler } from "./SQSBatchHandler";
 
 /** Injectable boundary; production DAO construction lives in ./production. */
 export function createFeedUpdateWorkerHandler(worker: Pick<FeedUpdateWorker, "process">) {
-  return createSQSBatchHandler(parseFeedUpdateMessage, worker);
+  return createSQSBatchHandler(parseFeedUpdateMessage, worker, true);
 }

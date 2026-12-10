@@ -53,7 +53,7 @@ it("lazily wires the follower DAO and destination queue from configuration, reus
   expect(queue).not.toHaveBeenCalled();
   expect(await follower(event())).toEqual({ batchItemFailures: [] });
   expect(followDAO.mock.calls).toEqual([["follows", "users", "reverse-index"]]);
-  expect(queue.mock.calls).toEqual([[process.env.FEED_UPDATE_QUEUE_URL]]);
+  expect(queue.mock.calls).toEqual([[process.env.FEED_UPDATE_QUEUE_URL, undefined, "feed-writes"]]);
   expect(getFollowers).toHaveBeenCalledWith("@author", 100, null);
   expect(send).toHaveBeenCalledWith(job);
   await follower(event());
@@ -81,13 +81,13 @@ it("wires only the feed DAO and reuses it without requiring follower or queue co
 });
 
 it("passes the production per-worker WCU budget to the concrete feed DAO", async () => {
-  process.env.FEED_WRITE_WCU_PER_SECOND = "48";
+  process.env.FEED_WRITE_WCU_PER_SECOND = "100";
   const { feed, feedDAO } = setup();
   expect(await feed(event(job))).toEqual({ batchItemFailures: [] });
-  expect(feedDAO.mock.calls).toEqual([["feeds", undefined, 48]]);
+  expect(feedDAO.mock.calls).toEqual([["feeds", undefined, 100]]);
 });
 
-it.each(["", "invalid", "0", "51"])("rejects invalid production write rate %s before processing", async value => {
+it.each(["", "invalid", "0", "101"])("rejects invalid production write rate %s before processing", async value => {
   process.env.FEED_WRITE_WCU_PER_SECOND = value;
   const { feed, feedDAO, addToFeeds } = setup();
   await expect(feed(event(job))).rejects.toThrow("FEED_WRITE_WCU_PER_SECOND");
@@ -118,7 +118,7 @@ it("does not cache failed initialization and can initialize after configuration 
   process.env.FEED_UPDATE_QUEUE_URL = "https://example.test/feed-updates";
   expect(await follower(event())).toEqual({ batchItemFailures: [] });
   expect(followDAO).toHaveBeenCalledTimes(1);
-  expect(queue.mock.calls).toEqual([[process.env.FEED_UPDATE_QUEUE_URL]]);
+  expect(queue.mock.calls).toEqual([[process.env.FEED_UPDATE_QUEUE_URL, undefined, "feed-writes"]]);
 });
 
 it("the follower entrypoint awaits queue acceptance and returns record failures without discarding its wiring", async () => {

@@ -16,7 +16,8 @@ export const handler = async (event: SQSBatchEvent): Promise<SQSBatchResponse> =
     // Validate configuration before processing records; cache only successful setup.
     const follows = new AWSDAOFactory().getFollowDAO();
     configuredHandler = createFollowerWorkerHandler(new FollowerWorker(
-      follows, new SQSMessageQueue<FeedUpdateMessage>(queueUrl),
+      // One global group, not one per author: all jobs share the 100-WCU budget.
+      follows, new SQSMessageQueue<FeedUpdateMessage>(queueUrl, undefined, "feed-writes"),
     ));
   }
   return configuredHandler(event);

@@ -6,10 +6,12 @@ import type { PostQueue } from "../queue/MessageQueue";
 import { AuthorizationService } from "./AuthorizationService";
 
 export class StatusService {
+  // The saved-status storage policy is injected at the production boundary.
   public constructor(
     private readonly daoFactory: DAOFactory,
     private readonly now = () => Date.now(),
     private readonly postQueue?: PostQueue,
+    private readonly validateSavedStatus: (status: StatusDto) => void = () => {},
   ) {}
 
   public loadMoreStoryItems(token: string, userAlias: string, pageSize: number,
@@ -54,6 +56,7 @@ export class StatusService {
     const story = this.daoFactory.getStoryDAO();
     let status: StatusDto = { post: newStatus.post, user: author.dto, timestamp: this.now() };
     for (let attempt = 0; attempt < 10; attempt++) {
+      this.validateSavedStatus(status);
       if (await story.createStatus(status)) {
         try {
           // Acceptance is not completed delivery. Preserve the exact saved identity.

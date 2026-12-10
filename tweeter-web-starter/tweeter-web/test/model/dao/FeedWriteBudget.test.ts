@@ -57,14 +57,17 @@ it("prepays all four 25-item batches and a replay rather than granting an initia
   await jest.runAllTimersAsync();
   await result;
   expect(send).toHaveBeenCalledTimes(4);
+  // Idle time in a warm environment must not prepay a replay's first send.
+  await jest.advanceTimersByTimeAsync(60_000);
   const replay = dao.addToFeeds(aliases, status);
+  await jest.advanceTimersByTimeAsync(520);
   expect(send).toHaveBeenCalledTimes(4);
   await jest.runAllTimersAsync();
   await replay;
   expect(send).toHaveBeenCalledTimes(8);
 });
 
-it("rounds each item's cost separately and charges retry subsets before sending", async () => {
+it("rounds each item's cost separately and credits backoff toward a retry subset's cost", async () => {
   jest.useFakeTimers();
   const large = { ...status, post: "x".repeat(1100) };
   expect(Math.ceil(estimateDynamoItemBytes(statusItem("@reader", large)) / 1024)).toBe(2);
@@ -78,12 +81,66 @@ it("rounds each item's cost separately and charges retry subsets before sending"
   expect(send).not.toHaveBeenCalled();
   await jest.advanceTimersByTimeAsync(1);
   expect(send).toHaveBeenCalledTimes(1);
-  await jest.advanceTimersByTimeAsync(141);
+  await jest.advanceTimersByTimeAsync(99);
   expect(send).toHaveBeenCalledTimes(1);
   await jest.advanceTimersByTimeAsync(1);
   await result;
   expect(send).toHaveBeenCalledTimes(2);
   expect((send.mock.calls[1][0] as BatchWriteCommand).input.RequestItems!.feeds).toEqual([remaining]);
+});
+
+it("overlaps request latency with pacing while awaiting every write", async () => {
+  jest.useFakeTimers();
+  const sentAt: number[] = [];
+  jest.spyOn(DynamoDBDocumentClient.prototype, "send").mockImplementation(async () => {
+    sentAt.push(performance.now());
+    await new Promise(resolve => setTimeout(resolve, 200));
+    return {} as never;
+  });
+  const result = new DynamoFeedDAO("feeds", undefined, 48)
+    .addToFeeds(Array.from({ length: 100 }, (_, i) => `@reader-${i}`), status);
+  let finished = false;
+  void result.then(() => { finished = true; });
+  await jest.advanceTimersByTimeAsync(2084);
+  expect(sentAt).toEqual([521, 1042, 1563, 2084]);
+  expect(finished).toBe(false);
+  await jest.advanceTimersByTimeAsync(200);
+  await result;
+  expect(finished).toBe(true);
+  // Old additive pacing needed 4 * (521 + 200) = 2884 ms, not 2284 ms.
+  expect(performance.now()).toBe(2284);
+});
+
+it("does not accumulate catch-up credit after a slow request", async () => {
+  jest.useFakeTimers();
+  const sentAt: number[] = [];
+  jest.spyOn(DynamoDBDocumentClient.prototype, "send").mockImplementation(async () => {
+    sentAt.push(performance.now());
+    await new Promise(resolve => setTimeout(resolve, sentAt.length === 1 ? 1500 : 10));
+    return {} as never;
+  });
+  const result = new DynamoFeedDAO("feeds", undefined, 48)
+    .addToFeeds(Array.from({ length: 100 }, (_, i) => `@reader-${i}`), status);
+  await jest.runAllTimersAsync();
+  await result;
+  expect(sentAt).toEqual([521, 2021, 2542, 3063]);
+});
+
+it("still paces a multi-WCU retry when backoff alone does not cover its cost", async () => {
+  jest.useFakeTimers();
+  jest.spyOn(Math, "random").mockReturnValue(0);
+  const large = { ...status, post: "x".repeat(1100) };
+  const sentAt: number[] = [];
+  jest.spyOn(DynamoDBDocumentClient.prototype, "send").mockImplementation(async command => {
+    sentAt.push(performance.now());
+    const pending = (command as BatchWriteCommand).input.RequestItems!.feeds;
+    return (sentAt.length === 1 ? { UnprocessedItems: { feeds: pending } } : {}) as never;
+  });
+  const result = new DynamoFeedDAO("feeds", undefined, 48)
+    .addToFeeds(Array.from({ length: 25 }, (_, i) => `@reader-${i}`), large);
+  await jest.runAllTimersAsync();
+  await result;
+  expect(sentAt).toEqual([1042, 2084]);
 });
 
 it.each([0, -1, 51, NaN, Infinity])("rejects an unsafe per-worker rate %s", rate => {
