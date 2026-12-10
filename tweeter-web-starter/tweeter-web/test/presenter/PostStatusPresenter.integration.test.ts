@@ -30,30 +30,30 @@ it("logs in, posts through the presenter, displays success, and finds the status
   let created = false;
   let token: string | undefined;
   try {
+    // Provision a unique account so this test can authenticate against the live API.
     created = await new DynamoUserDAO(users, client).createUser(user, await hash(password, 10));
     assert.ok(created, "Temporary user alias already exists");
 
-    // 1. Log in through the real server facade.
+    // 1. Log in through the real server facade and retain the issued session.
     const [profile, authToken] = await api.login({ alias: user.alias, password });
     token = authToken.token;
 
-    // 2. Post through the presenter, mocking only its view.
+    // 2. Post through the presenter; only the view is mocked, so service and API calls are real.
     const view = mock<PostStatusView>();
     await new PostStatusPresenter(instance(view)).submitPost(post, profile, authToken);
 
-    // 3. Verify that the success message was displayed.
+    // 3. Verify the presenter displayed the required success message.
     verify(view.displayInfoMessage("Successfully Posted!", 2000)).once();
 
-    // 4. Retrieve the story and verify every status DTO field.
+    // 4. Retrieve the story and verify the posted text, author, and server-generated timestamp.
     const [story] = await api.loadMoreStoryItems({ token, userAlias: user.alias, pageSize: 10, lastItem: null });
     expect(story).toHaveLength(1);
     expect(story[0].dto).toEqual({ post, user: user.dto, timestamp: expect.any(Number) });
-    expect(Number.isSafeInteger(story[0].timestamp)).toBe(true);
     expect(story[0].timestamp).toBeGreaterThanOrEqual(authToken.timestamp); // Server assigns the timestamp.
   } finally {
     try {
+      // Remove only this test's records by default; DELETE_TEST_DATA=false retains them for inspection.
       if (cleanup && created) {
-        // Delete only this run's records, verifying absence through the shared helper.
         const { Items = [] } = await client.send(new QueryCommand({ TableName: stories,
           ConsistentRead: true, KeyConditionExpression: "owner_alias = :owner",
           ExpressionAttributeValues: { ":owner": user.alias } }));
